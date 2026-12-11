@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- PLACEHOLDER logo. Replace this file with the official Trailhead Simplified logo. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0070D2"/>
+      <stop offset="1" stop-color="#00386B"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg)"/>
+  <path d="M84 372 L196 196 L256 286 L312 214 L428 372 Z" fill="#0B111D" opacity="0.55"/>
+  <path d="M84 372 L196 196 L256 286 L312 214 L428 372" fill="none" stroke="#FFFFFF" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M150 420 C 220 380, 260 420, 330 380 S 400 340, 420 300" fill="none" stroke="#A8E6C4" stroke-width="18" stroke-linecap="round" stroke-dasharray="2 34"/>
+  <circle cx="312" cy="150" r="34" fill="#A8E6C4"/>
+</svg>

@@ -1,0 +1,51 @@
+{
+  "name": "trailhead-simplified-video-engine",
+  "version": "1.0.0",
+  "description": "JSON-driven vertical video engine for Trailhead Simplified (Remotion + React + TypeScript).",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": "^22.18.0 || >=24"
+  },
+  "scripts": {
+    "dev": "node engine/cli.ts sync && remotion studio",
+    "new": "node engine/cli.ts new",
+    "list": "node engine/cli.ts list",
+    "sync": "node engine/cli.ts sync",
+    "validate": "node engine/cli.ts validate",
+    "voice": "node engine/cli.ts voice",
+    "render": "node engine/cli.ts render",
+    "render:all": "node engine/cli.ts render --all",
+    "test": "vitest run",
+    "lint": "node engine/cli.ts sync && eslint src engine tests && tsc",
+    "upgrade": "remotion upgrade"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.549",
+    "@remotion/captions": "4.0.549",
+    "@remotion/cli": "4.0.549",
+    "@remotion/fonts": "4.0.549",
+    "@remotion/media": "4.0.549",
+    "@remotion/renderer": "4.0.549",
+    "mediabunny": "1.66.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.549",
+    "shiki": "4.6.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@remotion/eslint-config-flat": "4.0.549",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.0",
+    "@types/web": "0.0.166",
+    "eslint": "10.15.0",
+    "prettier": "3.8.1",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  },
+  "allowScripts": {
+    "esbuild": false
+  }
+}

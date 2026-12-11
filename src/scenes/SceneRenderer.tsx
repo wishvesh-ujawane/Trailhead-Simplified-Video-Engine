@@ -1,0 +1,38 @@
+import type { TimelineScene } from "../lib/timing";
+import type { VideoMeta } from "../lib/meta";
+import { BulletsScene } from "./BulletsScene";
+import { CodeScene } from "./CodeScene";
+import { CompareScene } from "./CompareScene";
+import { CtaScene } from "./CtaScene";
+import { HookScene } from "./HookScene";
+import { ImageScene } from "./ImageScene";
+import { QuestionScene } from "./QuestionScene";
+import { TitleScene } from "./TitleScene";
+
+// To add a scene type: extend src/schema/video.ts, create the component, add a case here.
+export const SceneRenderer: React.FC<{
+  readonly item: TimelineScene;
+  readonly slug: string;
+  readonly meta: VideoMeta;
+}> = ({ item, slug, meta }) => {
+  const common = { durationInFrames: item.durationInFrames, slug, meta };
+  const { scene } = item;
+  switch (scene.type) {
+    case "hook":
+      return <HookScene scene={scene} {...common} />;
+    case "title":
+      return <TitleScene scene={scene} {...common} />;
+    case "bullets":
+      return <BulletsScene scene={scene} {...common} />;
+    case "compare":
+      return <CompareScene scene={scene} {...common} />;
+    case "code":
+      return <CodeScene scene={scene} {...common} />;
+    case "question":
+      return <QuestionScene scene={scene} {...common} />;
+    case "image":
+      return <ImageScene scene={scene} {...common} />;
+    case "cta":
+      return <CtaScene scene={scene} {...common} />;
+  }
+};

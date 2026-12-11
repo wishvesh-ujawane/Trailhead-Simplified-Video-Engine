@@ -1,0 +1,102 @@
+// Turns a video spec + synced media into a frame-accurate timeline.
+// Shared with Node - imports must keep their .ts extension.
+import type { Scene, VideoSpec } from "../schema/video.ts";
+import type { VideoMeta } from "./meta.ts";
+
+export const WORDS_PER_MINUTE = 150;
+export const VOICE_DELAY_SECONDS = 0.3;
+export const SCENE_TAIL_SECONDS = 0.6;
+export const MIN_SCENE_SECONDS = 2;
+export const TARGET_MIN_SECONDS = 30;
+export const TARGET_MAX_SECONDS = 60;
+
+export const countWords = (text: string) =>
+  text.trim().split(/\s+/).filter(Boolean).length;
+
+export const estimateSpeechSeconds = (text: string) =>
+  (countWords(text) / WORDS_PER_MINUTE) * 60;
+
+// Used when a scene has neither a voiceover nor an explicit duration.
+export const defaultSceneSeconds = (scene: Scene): number => {
+  switch (scene.type) {
+    case "hook":
+    case "title":
+      return 3;
+    case "bullets":
+      return 2 + scene.items.length * 1.5;
+    case "compare":
+      return 6;
+    case "code":
+      return 4 + scene.code.split("\n").length * 0.4;
+    case "question":
+      return 4 + scene.answer.length * 1.5;
+    case "image":
+      return 4;
+    case "cta":
+      return 4;
+  }
+};
+
+export type TimelineVoice = {
+  src: string | null;
+  source: "audio" | "estimate";
+  startFrame: number;
+  durationInFrames: number;
+};
+
+export type TimelineScene = {
+  scene: Scene;
+  index: number;
+  from: number;
+  durationInFrames: number;
+  voice: TimelineVoice | null;
+};
+
+export type Timeline = {
+  fps: number;
+  durationInFrames: number;
+  scenes: TimelineScene[];
+};
+
+export const buildTimeline = (spec: VideoSpec, meta: VideoMeta): Timeline => {
+  const { fps } = spec;
+  const delayFrames = Math.round(VOICE_DELAY_SECONDS * fps);
+  let from = 0;
+
+  const scenes = spec.scenes.map((scene, index): TimelineScene => {
+    const clip = meta.audio[scene.id];
+    const voiceSeconds = clip
+      ? clip.durationInSeconds
+      : scene.voiceover
+        ? estimateSpeechSeconds(scene.voiceover)
+        : null;
+
+    const seconds = Math.max(
+      MIN_SCENE_SECONDS,
+      scene.durationInSeconds ??
+        (voiceSeconds === null
+          ? defaultSceneSeconds(scene)
+          : VOICE_DELAY_SECONDS + voiceSeconds + SCENE_TAIL_SECONDS),
+    );
+    const durationInFrames = Math.round(seconds * fps);
+
+    const voice: TimelineVoice | null =
+      voiceSeconds === null
+        ? null
+        : {
+            src: clip ? clip.src : null,
+            source: clip ? "audio" : "estimate",
+            startFrame: from + delayFrames,
+            durationInFrames: Math.min(
+              Math.round(voiceSeconds * fps),
+              durationInFrames - delayFrames,
+            ),
+          };
+
+    const item = { scene, index, from, durationInFrames, voice };
+    from += durationInFrames;
+    return item;
+  });
+
+  return { fps, durationInFrames: Math.max(1, from), scenes };
+};

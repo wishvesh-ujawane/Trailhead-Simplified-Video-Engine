@@ -1,0 +1,66 @@
+{
+  "$schema": "../../schema/video.schema.json",
+  "title": "Flow vs Apex in 60 seconds",
+  "voice": {
+    "name": "Microsoft Zira Desktop",
+    "rate": 0,
+    "lexicon": {}
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "id": "hook",
+      "kicker": "Salesforce in 60 seconds",
+      "headline": "Flow or Apex? Decide in 60 seconds.",
+      "highlight": ["Flow", "Apex?"],
+      "voiceover": "Flow or Apex? Learn how to decide in sixty seconds."
+    },
+    {
+      "type": "compare",
+      "id": "compare",
+      "heading": "Two tools, one goal",
+      "left": {
+        "label": "Flow",
+        "items": ["Clicks, not code", "Built by admins", "Simple record updates"]
+      },
+      "right": {
+        "label": "Apex",
+        "items": ["Real code", "Complex logic", "Bulk data and callouts"]
+      },
+      "verdict": "Flow first. Apex when needed.",
+      "voiceover": "Flow is clicks. Admins build automation with point and click. Apex is code, for complex logic, bulk data, and integrations. The rule is simple. Flow first, Apex when needed."
+    },
+    {
+      "type": "code",
+      "id": "apex-example",
+      "title": "When Apex wins",
+      "language": "apex",
+      "fileName": "AccountSync.trigger",
+      "code": "trigger AccountSync on Account (after update) {\n  List<Id> changed = new List<Id>();\n  for (Account a : Trigger.new) {\n    Account old = Trigger.oldMap.get(a.Id);\n    if (a.Rating != old.Rating) {\n      changed.add(a.Id);\n    }\n  }\n  if (!changed.isEmpty()) {\n    System.enqueueJob(new SyncJob(changed));\n  }\n}",
+      "highlightLines": [10],
+      "caption": "Thousands of records + an external API = Apex.",
+      "voiceover": "Thousands of records and an external API call? That is Apex territory. This trigger collects the changed accounts and hands them to an asynchronous job."
+    },
+    {
+      "type": "bullets",
+      "id": "rule",
+      "heading": "Remember",
+      "items": [
+        "Simple update? Use Flow.",
+        "Bulk data or callouts? Use Apex.",
+        "Less code means fewer bugs."
+      ],
+      "voiceover": "Simple update? Use Flow. Bulk data or callouts? Use Apex. And remember, less code means less maintenance and fewer bugs."
+    },
+    {
+      "type": "cta",
+      "id": "cta",
+      "subline": "Full breakdown on YouTube",
+      "voiceover": "Follow Trailhead Simplified for more Salesforce tips."
+    }
+  ],
+  "publish": {
+    "caption": "Flow or Apex? Remember this rule: Flow first, Apex when needed.\nSave this for your next project.",
+    "hashtags": ["salesforce", "salesforceflow", "apex", "salesforceadmin", "salesforcedeveloper", "salesforcetips", "trailhead"]
+  }
+}

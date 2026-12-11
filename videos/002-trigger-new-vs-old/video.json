@@ -1,0 +1,67 @@
+{
+  "$schema": "../../schema/video.schema.json",
+  "title": "Trigger.new vs Trigger.old - interview question",
+  "voice": {
+    "name": "Microsoft David Desktop",
+    "rate": 0,
+    "lexicon": {
+      "Trigger.new": "Trigger dot new",
+      "Trigger.old": "Trigger dot old",
+      "Trigger.oldMap": "Trigger dot old map"
+    }
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "id": "hook",
+      "kicker": "Apex interview prep",
+      "headline": "This trigger question trips up most candidates.",
+      "highlight": ["trigger"],
+      "voiceover": "This Apex trigger question trips up most candidates. Can you answer it?"
+    },
+    {
+      "type": "question",
+      "id": "question",
+      "level": "Beginner",
+      "question": "What is the difference between Trigger.new and Trigger.old?",
+      "answer": [
+        "Trigger.new: new versions of the records",
+        "Trigger.old: previous versions of the records",
+        "Only Trigger.new can be changed, in before triggers"
+      ],
+      "voiceover": "What is the difference between Trigger.new and Trigger.old? Trigger.new holds the new versions of the records. Trigger.old holds the previous versions. And only Trigger.new can be modified, in before triggers."
+    },
+    {
+      "type": "code",
+      "id": "example",
+      "title": "Compare old and new",
+      "language": "apex",
+      "fileName": "OppGuard.trigger",
+      "code": "trigger OppGuard on Opportunity (before update) {\n  for (Opportunity opp : Trigger.new) {\n    Opportunity old = Trigger.oldMap.get(opp.Id);\n    if (old.StageName == 'Closed Won'\n        && opp.Amount != old.Amount) {\n      opp.addError('Closed deals are locked.');\n    }\n  }\n}",
+      "highlightLines": [3, 6],
+      "voiceover": "A classic use case. Compare each record with its old version using Trigger.oldMap, and block changes to the amount on deals that are already closed won."
+    },
+    {
+      "type": "bullets",
+      "id": "availability",
+      "heading": "Where they exist",
+      "numbered": false,
+      "items": [
+        "Trigger.new: insert, update, undelete",
+        "Trigger.old: update, delete",
+        "Trigger.old is always read-only"
+      ],
+      "voiceover": "Trigger.new is available in insert, update and undelete triggers. Trigger.old is available in update and delete triggers, and it is always read-only."
+    },
+    {
+      "type": "cta",
+      "id": "cta",
+      "subline": "One interview question at a time",
+      "voiceover": "Follow Trailhead Simplified for more interview questions."
+    }
+  ],
+  "publish": {
+    "caption": "Trigger.new vs Trigger.old: a must-know Apex interview question.\nSave it for your next interview.",
+    "hashtags": ["salesforce", "apex", "salesforcedeveloper", "interviewquestions", "salesforcetips", "trailhead"]
+  }
+}
