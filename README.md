@@ -1,27 +1,166 @@
-# Trailhead Simplified — Content HQ
+# Trailhead Simplified - Video Engine
 
-This folder is the control center for the **Trailhead Simplified** brand (YouTube + Instagram).
-Creator: **Wishvesh Ujawane** — Salesforce Technical Lead.
-Everything you need to plan, script, record, and stay consistent lives here.
+> **Salesforce Simplified. Career Amplified.**
 
-## Files
+A JSON-driven video production engine for the **Trailhead Simplified** channel. Describe a video in
+a `video.json` file, and the engine renders a branded, captioned, vertical MP4 ready for
+**YouTube Shorts** and **Instagram Reels**. No manual editing.
 
-| File | What it's for |
-|------|---------------|
-| [PLAN.md](PLAN.md) | The full strategy: positioning, branding, phases, metrics |
-| [CONTENT-RULES.md](CONTENT-RULES.md) | **Production standard every video/reel must follow** (ON/OFF camera + screen) |
-| [CONSISTENCY.md](CONSISTENCY.md) | The weekly engine: batch model, calendar, "done" checklist, streak tracker |
-| [IDEA-BANK.md](IDEA-BANK.md) | Running backlog of video + reel ideas (never run out of topics) |
-| [scripts/channel-trailer.md](scripts/channel-trailer.md) | 45-sec channel trailer script |
-| [scripts/video-01-flow-vs-apex.md](scripts/video-01-flow-vs-apex.md) | First YouTube video script |
-| [scripts/reels-batch-01.md](scripts/reels-batch-01.md) | First 3 Instagram reel scripts |
+Built with [Remotion](https://www.remotion.dev) 4, React 19, TypeScript and Node.js.
 
-## How we work together
-1. Each week, you tell me the topic (or pick from the Idea Bank).
-2. I draft the **video script** (in the 3-lane format from CONTENT-RULES.md), **titles**, **description**, **tags**, **thumbnail text**.
-3. I slice it into **2-3 reel scripts** with hooks, on-screen text, captions, and hashtags.
-4. You record + edit in DemoCreator, then schedule.
-5. We update the calendar + streak tracker in [CONSISTENCY.md](CONSISTENCY.md).
+| Output | |
+|---|---|
+| Format | MP4 (H.264 + AAC), 1080 x 1920, 9:16, 30 fps (60 optional) |
+| Extras per video | cover image, `.srt` subtitles, post caption with hashtags |
+| Language | English only |
+| Branding | Night `#0B111D` · White `#FFFFFF` · Trailhead Blue `#0070D2` · Deep Navy `#00386B` · Pill Green `#1E6B4B` · Mint `#A8E6C4` · Poppins Bold + Inter |
 
-## North Star
-> Build a personal brand as a **Salesforce Technical Lead** who teaches **real skills from real projects** — in Hinglish, no fluff.
+---
+
+## Quick start
+
+**Requirements:** Windows, Node.js 22.18+ (24 recommended), npm. No Docker, no system FFmpeg
+(Remotion bundles FFmpeg and a headless Chrome).
+
+```powershell
+npm ci
+npm run dev                       # opens Remotion Studio with every video
+npm run render -- 001             # renders videos/001-.../out/001-....mp4
+```
+
+> **Corporate network:** if a Node command fails with `ECONNRESET` / `fetch failed`, enable the proxy
+> for Node first: `$env:NODE_USE_ENV_PROXY = "1"`. Rendering itself is fully offline.
+
+## Making a video
+
+```powershell
+npm run new -- "SOQL basics"      # 1. creates videos/003-soql-basics/
+#                                   2. edit video.json (VS Code autocompletes it) and script.md
+npm run voice -- 003              # 3. draft voiceover with offline Windows voices (or record your own)
+npm run dev                       # 4. preview in Studio; edits to video.json reload live
+npm run validate -- 003           # 5. check content, audio and duration
+npm run render -- 003             # 6. render MP4 + cover + subtitles + post text
+```
+
+Everything for a video lives in its own folder:
+
+```
+videos/003-soql-basics/
+  video.json      the content (scenes, voiceover text, publish caption)
+  script.md       notes: goal, facts checked, sources, review checklist
+  audio/          one voiceover file per scene: <scene-id>.wav|mp3|m4a  (+ optional music)
+  assets/         screenshots and diagrams used by image scenes
+  out/            render output (not committed)
+    003-soql-basics.mp4  cover.png  003-soql-basics.srt  post.txt  render.json
+```
+
+## `video.json`
+
+```json
+{
+  "$schema": "../../schema/video.schema.json",
+  "title": "Flow vs Apex in 60 seconds",
+  "scenes": [
+    {
+      "type": "hook",
+      "id": "hook",
+      "kicker": "Salesforce in 60 seconds",
+      "headline": "Flow or Apex? Decide in 60 seconds.",
+      "highlight": ["Flow", "Apex?"],
+      "voiceover": "Flow or Apex? Learn how to decide in sixty seconds."
+    },
+    {
+      "type": "code",
+      "id": "apex-example",
+      "title": "When Apex wins",
+      "language": "apex",
+      "code": "for (Account a : Trigger.new) {\n  changed.add(a.Id);\n}",
+      "highlightLines": [2],
+      "voiceover": "Thousands of records and an external API call? That is Apex territory."
+    },
+    { "type": "cta", "id": "cta", "voiceover": "Follow Trailhead Simplified for more Salesforce tips." }
+  ],
+  "publish": { "caption": "Flow first, Apex when needed.", "hashtags": ["salesforce", "apex"] }
+}
+```
+
+### Scene templates
+
+| `type` | Use it for | Key fields |
+|---|---|---|
+| `hook` | Bold opening line (first 3 seconds) | `headline`, `kicker`, `highlight[]` |
+| `title` | Section title | `title`, `subtitle`, `pill` |
+| `bullets` | 1-6 key points revealed one by one | `heading`, `items[]`, `numbered` |
+| `compare` | Two options side by side (e.g. Flow vs Apex) | `left` / `right` `{label, items[]}`, `verdict` |
+| `code` | Highlighted Salesforce code (Apex, SOQL, JS, HTML, ...) | `code`, `language`, `fileName`, `highlightLines[]`, `caption` |
+| `question` | Interview question card with revealed answer | `question`, `answer[]`, `level`, `label` |
+| `image` | Screenshot or diagram from `assets/` with slow zoom | `file`, `title`, `caption`, `fit` |
+| `cta` | Logo, follow button and tagline | `headline`, `subline`, `button` |
+
+Every scene has a unique `id` and may have `voiceover` (English narration, also used for the burned-in
+captions) and `durationInSeconds` (override). Video-level options: `fps` (30/60), `captions`,
+`voice` (`name`, `rate`, `lexicon` for TTS pronunciation fixes), `music` (`file`, `volume`),
+`coverAtSeconds`, `publish`. The full contract is in [src/schema/video.ts](src/schema/video.ts).
+
+### Timing, voice and captions
+
+- A scene lasts as long as its voiceover audio (+ short padding). Without audio, the length is
+  estimated at 150 words/minute, so you can preview before recording.
+- `npm run voice` uses the voices built into Windows (fully offline). Your own recordings
+  (`audio/<scene-id>.wav|mp3|m4a`) always take priority and are never overwritten.
+- Captions are generated from the voiceover **text**, so they are always spelled correctly; word
+  timing is spread across each scene's audio.
+- `npm run validate` warns when a video is outside the 30-60 second target.
+
+## Commands
+
+| Command | Purpose |
+|---|---|
+| `npm run new -- "Title"` | Create a new numbered video folder |
+| `npm run list` | Duration, voiceover coverage and render status of every video |
+| `npm run validate [-- <video>]` | Check content, assets, audio and duration |
+| `npm run voice -- <video>` / `-- --all` | Generate offline voiceovers (`--force`, `--voices` to list voices) |
+| `npm run dev` | Open Remotion Studio |
+| `npm run render -- <video>` | Render one video (`--force`, `--concurrency N`) |
+| `npm run render:all` | Render every video; unchanged videos are skipped |
+| `npm run sync` | Regenerate Studio data (runs automatically with dev/render) |
+| `npm run lint` / `npm test` | ESLint + TypeScript / unit tests |
+
+`<video>` is a folder name or a unique prefix, e.g. `001`.
+
+## Project structure
+
+```
+engine/      Node CLI: new, list, validate, voice, render, sync
+src/
+  schema/      video.json contract (zod)
+  lib/         timeline, captions and shared types
+  brand/       colours, fonts, safe zones, logo path
+  components/  animated text, code block, captions, header, progress bar
+  scenes/      one component per scene type
+  compositions/ShortVideo.tsx   the video itself
+public/      fonts (OFL) and brand logo
+videos/      one folder per video
+schema/      generated JSON Schema for editor autocomplete
+tests/       unit tests
+docs/        channel playbook: strategy, content rules, idea bank, original scripts
+```
+
+## Branding and logo
+
+Brand tokens live in [src/brand/brand.ts](src/brand/brand.ts). The logo at
+`public/brand/logo.svg` is a **placeholder**: replace the file with the official logo (or set
+`BRAND.logoFile` to e.g. `brand/logo.png`).
+
+## Contributing and AI agents
+
+Read [AGENTS.md](AGENTS.md) first. It covers the English-only rule, the one-folder-per-video
+rule, corporate-PC safety rules, the proxy setting and the git workflow.
+
+## Licences
+
+- Fonts: Poppins, Inter and JetBrains Mono are licensed under the SIL Open Font License 1.1
+  (`public/fonts/OFL-*.txt`).
+- Remotion is free for individuals and small companies; see the
+  [Remotion licence](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md).
+- Background music must be royalty-free and cleared for YouTube and Instagram.
