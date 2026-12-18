@@ -1,0 +1,7 @@
+﻿Sound effects for 003-intro-to-agentforce (all free for commercial use, no attribution required):
+- pop.wav    Kenney "Interface Sounds" pluck_001.ogg (CC0) - https://kenney.nl/assets/interface-sounds
+- click.wav  Kenney "UI Audio" click1.ogg (CC0) - https://kenney.nl/assets/ui-audio
+- tick.wav   Kenney "Interface Sounds" toggle_001.ogg (CC0)
+- reply.wav  Kenney "Interface Sounds" confirmation_002.ogg (CC0)
+- whoosh.wav synthesised with FFmpeg (filtered pink noise) for this project
+Converted to 48 kHz mono WAV and peak-normalised to -3 dBFS.

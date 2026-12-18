@@ -1,0 +1,190 @@
+{
+  "$schema": "../../schema/video.schema.json",
+  "title": "Intro to Agentforce",
+  "voice": {
+    "provider": "elevenlabs",
+    "name": "Microsoft Zira Desktop",
+    "rate": 1,
+    "lexicon": {},
+    "elevenlabs": {
+      "voiceId": "TX3LPaxmHKxFdv7VOQHJ",
+      "voiceName": "Liam - Energetic, Social Media Creator",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "seed": 7
+    }
+  },
+  "coverAtSeconds": 2,
+  "scenes": [
+    {
+      "type": "hook",
+      "id": "hook",
+      "kicker": "Agentforce in 60 seconds",
+      "headline": "Chatbots answer. Agents get work done.",
+      "highlight": [
+        "Agents",
+        "work",
+        "done."
+      ],
+      "voiceover": "[curious] Chatbots answer questions. [excited] Agents get the work done.",
+      "sfx": [
+        {
+          "file": "sfx/whoosh.wav",
+          "atSeconds": 0.15,
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "type": "title",
+      "id": "what",
+      "pill": "What is Agentforce?",
+      "title": "AI agents that work inside Salesforce",
+      "subtitle": "On your data, with your permissions.",
+      "voiceover": "Agentforce lets you build AI agents that take action inside Salesforce, on your own data."
+    },
+    {
+      "type": "breakdown",
+      "id": "anatomy",
+      "heading": "Every agent has 3 parts",
+      "hub": "Your agent",
+      "parts": [
+        {
+          "title": "Subagents",
+          "detail": "The jobs it handles (formerly topics)",
+          "icon": "target"
+        },
+        {
+          "title": "Instructions",
+          "detail": "How it should behave",
+          "icon": "list"
+        },
+        {
+          "title": "Actions",
+          "detail": "Flows, Apex, prompt templates",
+          "icon": "bolt"
+        }
+      ],
+      "voiceover": "Every agent has three parts. Subagents are the jobs it handles. Instructions say how it behaves. And actions are its tools, like Flows, Apex and prompt templates.",
+      "sfx": [
+        {
+          "file": "sfx/pop.wav",
+          "cue": "Subagents",
+          "volume": 0.45
+        },
+        {
+          "file": "sfx/pop.wav",
+          "cue": "Instructions",
+          "volume": 0.45
+        },
+        {
+          "file": "sfx/pop.wav",
+          "cue": "Actions",
+          "volume": 0.45
+        }
+      ]
+    },
+    {
+      "type": "chat",
+      "id": "demo",
+      "agentName": "Service Agent",
+      "user": "Where is my order #1042?",
+      "steps": [
+        {
+          "label": "Subagent",
+          "value": "Order Status",
+          "cue": "picks"
+        },
+        {
+          "label": "Action",
+          "value": "Get Order Details (Flow)",
+          "cue": "runs"
+        }
+      ],
+      "reply": "Your order shipped today and arrives on Friday.",
+      "replyCue": "replies",
+      "voiceover": "A customer asks, [curious] where is my order? The agent picks the right subagent, runs a Flow, and replies with real data.",
+      "sfx": [
+        {
+          "file": "sfx/click.wav",
+          "atSeconds": 0.3,
+          "volume": 0.4
+        },
+        {
+          "file": "sfx/tick.wav",
+          "cue": "picks",
+          "volume": 0.4
+        },
+        {
+          "file": "sfx/tick.wav",
+          "cue": "runs",
+          "volume": 0.4
+        },
+        {
+          "file": "sfx/reply.wav",
+          "cue": "replies",
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "type": "bullets",
+      "id": "trust",
+      "heading": "Safe by design",
+      "numbered": false,
+      "items": [
+        "Respects permissions and sharing",
+        "Einstein Trust Layer: zero data retention",
+        "Hands off to a human when needed"
+      ],
+      "voiceover": "It respects your permissions, runs through the Einstein Trust Layer, and can hand off to a human.",
+      "sfx": [
+        {
+          "file": "sfx/whoosh.wav",
+          "atSeconds": 0.1,
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "type": "bullets",
+      "id": "start",
+      "heading": "Try it free",
+      "items": [
+        "Sign up for a Developer Edition org",
+        "Turn on Agentforce in Setup",
+        "Build in Agentforce Builder"
+      ],
+      "voiceover": "[excited] Try it free! Sign up for a Developer Edition org, turn on Agentforce, and open Agentforce Builder."
+    },
+    {
+      "type": "cta",
+      "id": "cta",
+      "subline": "Agentforce, simplified. One step at a time.",
+      "voiceover": "[warmly] Follow Trailhead Simplified for more.",
+      "sfx": [
+        {
+          "file": "sfx/click.wav",
+          "atSeconds": 1,
+          "volume": 0.5
+        }
+      ]
+    }
+  ],
+  "publish": {
+    "caption": "Agentforce in 60 seconds: what an AI agent is, its 3 parts (subagents, instructions, actions) and how to try it free.\nSave this before you build your first agent.",
+    "hashtags": [
+      "salesforce",
+      "agentforce",
+      "aiagents",
+      "salesforceadmin",
+      "salesforcedeveloper",
+      "trailhead",
+      "salesforcetips"
+    ]
+  },
+  "music": {
+    "file": "music-inspiration.mp3",
+    "volume": 0.035
+  }
+}
