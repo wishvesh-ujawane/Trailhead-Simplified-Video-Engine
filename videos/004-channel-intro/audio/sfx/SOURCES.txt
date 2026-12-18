@@ -1,0 +1,8 @@
+Sound effects for 004-channel-intro (all free for commercial use, no attribution required):
+- pop.wav    Kenney "Interface Sounds" pluck_001.ogg (CC0) - https://kenney.nl/assets/interface-sounds
+- click.wav  Kenney "UI Audio" click1.ogg (CC0) - https://kenney.nl/assets/ui-audio
+- tick.wav   Kenney "Interface Sounds" toggle_001.ogg (CC0)
+- error.wav  Kenney "Interface Sounds" error_004.ogg (CC0)
+- thud.wav   Kenney "Impact Sounds" impactPunch_medium_000.ogg (CC0) - https://kenney.nl/assets/impact-sounds
+- whoosh.wav synthesised with FFmpeg (filtered pink noise) for this project
+Converted to 48 kHz mono WAV and peak-normalised to -3 dBFS.
