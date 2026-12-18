@@ -7,7 +7,32 @@ import {
   type Caption,
   type TikTokPage,
 } from "@remotion/captions";
-import type { Timeline } from "./timing.ts";
+import { stripAudioTags, type Timeline } from "./timing.ts";
+
+const splitWords = (text: string) => stripAudioTags(text).split(/\s+/).filter(Boolean);
+const wordWeight = (word: string) => word.length + 3;
+const normalizeWord = (word: string) => word.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+// Frames after the voice starts at which `keyword` is spoken, using the same
+// length-weighted word timing as the captions. Each keyword word only has to be the
+// start of a spoken word ("subagent" matches "subagents"). Null when not found.
+export const cueOffsetFrames = (
+  voiceover: string,
+  keyword: string,
+  voiceDurationInFrames: number,
+): number | null => {
+  const words = splitWords(voiceover);
+  const target = splitWords(keyword).map(normalizeWord).filter(Boolean);
+  if (target.length === 0) return null;
+  const index = words.findIndex((_, i) =>
+    target.every((t, k) => normalizeWord(words[i + k] ?? "").startsWith(t)),
+  );
+  if (index === -1) return null;
+  const weights = words.map(wordWeight);
+  const total = weights.reduce((a, b) => a + b, 0);
+  const before = weights.slice(0, index).reduce((a, b) => a + b, 0);
+  return Math.round((voiceDurationInFrames * before) / total);
+};
 
 export const buildCaptions = (timeline: Timeline): Caption[] => {
   const captions: Caption[] = [];
@@ -17,8 +42,8 @@ export const buildCaptions = (timeline: Timeline): Caption[] => {
     const text = item.scene.voiceover;
     if (!item.voice || !text) continue;
 
-    const words = text.trim().split(/\s+/).filter(Boolean);
-    const weights = words.map((w) => w.length + 3);
+    const words = splitWords(text);
+    const weights = words.map(wordWeight);
     const totalWeight = weights.reduce((a, b) => a + b, 0);
     const startMs = item.voice.startFrame * msPerFrame;
     const voiceMs = item.voice.durationInFrames * msPerFrame;

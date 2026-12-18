@@ -10,8 +10,13 @@ export const MIN_SCENE_SECONDS = 2;
 export const TARGET_MIN_SECONDS = 30;
 export const TARGET_MAX_SECONDS = 60;
 
+// ElevenLabs audio tags such as [excited] or [whispers] direct the delivery but are not spoken,
+// so they never reach captions, word counts or offline TTS.
+export const stripAudioTags = (text: string) =>
+  text.replace(/\[[^\]]*\]/g, " ").replace(/\s+/g, " ").trim();
+
 export const countWords = (text: string) =>
-  text.trim().split(/\s+/).filter(Boolean).length;
+  stripAudioTags(text).split(/\s+/).filter(Boolean).length;
 
 export const estimateSpeechSeconds = (text: string) =>
   (countWords(text) / WORDS_PER_MINUTE) * 60;
@@ -32,6 +37,10 @@ export const defaultSceneSeconds = (scene: Scene): number => {
       return 4 + scene.answer.length * 1.5;
     case "image":
       return 4;
+    case "breakdown":
+      return 3 + scene.parts.length * 1.5;
+    case "chat":
+      return 5 + scene.steps.length;
     case "cta":
       return 4;
   }

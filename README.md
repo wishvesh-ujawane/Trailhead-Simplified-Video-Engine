@@ -19,8 +19,9 @@ Built with [Remotion](https://www.remotion.dev) 4, React 19, TypeScript and Node
 
 ## Quick start
 
-**Requirements:** Windows, Node.js 22.18+ (24 recommended), npm. No Docker, no system FFmpeg
-(Remotion bundles FFmpeg and a headless Chrome).
+**Requirements:** Windows, Node.js 22.21+ or 24.5+ (24 recommended), npm. No Docker, no system FFmpeg
+(Remotion bundles FFmpeg and a headless Chrome). The wider editing toolkit (HyperFrames, full FFmpeg,
+Whisper, yt-dlp) is optional; see [SETUP.md](SETUP.md).
 
 ```powershell
 npm ci
@@ -36,7 +37,7 @@ npm run render -- 001             # renders videos/001-.../out/001-....mp4
 ```powershell
 npm run new -- "SOQL basics"      # 1. creates videos/003-soql-basics/
 #                                   2. edit video.json (VS Code autocompletes it) and script.md
-npm run voice -- 003              # 3. draft voiceover with offline Windows voices (or record your own)
+npm run voice -- 003              # 3. draft voiceover (Windows or ElevenLabs voices), or record your own
 npm run dev                       # 4. preview in Studio; edits to video.json reload live
 npm run validate -- 003           # 5. check content, audio and duration
 npm run render -- 003             # 6. render MP4 + cover + subtitles + post text
@@ -49,6 +50,7 @@ videos/003-soql-basics/
   video.json      the content (scenes, voiceover text, publish caption)
   script.md       notes: goal, facts checked, sources, review checklist
   audio/          one voiceover file per scene: <scene-id>.wav|mp3|m4a  (+ optional music)
+    sfx/          sound effects used by the scenes' "sfx" cues (+ SOURCES.txt with their licences)
   assets/         screenshots and diagrams used by image scenes
   out/            render output (not committed)
     003-soql-basics.mp4  cover.png  003-soql-basics.srt  post.txt  render.json
@@ -95,22 +97,52 @@ videos/003-soql-basics/
 | `code` | Highlighted Salesforce code (Apex, SOQL, JS, HTML, ...) | `code`, `language`, `fileName`, `highlightLines[]`, `caption` |
 | `question` | Interview question card with revealed answer | `question`, `answer[]`, `level`, `label` |
 | `image` | Screenshot or diagram from `assets/` with slow zoom | `file`, `title`, `caption`, `fit` |
+| `breakdown` | A central node with 2-4 connected parts (e.g. the parts of an agent) | `hub`, `hubIcon`, `heading`, `parts[]` `{title, detail, icon, cue}` |
+| `chat` | Animated chat: user message, reasoning steps that tick off, typing dots, reply | `user`, `steps[]` `{label, value, cue}`, `reply`, `replyCue`, `agentName` |
 | `cta` | Logo, follow button and tagline | `headline`, `subline`, `button` |
 
+`cue` / `replyCue` name a voiceover word: the element appears when that word is spoken (default: the
+part title or step label; if the word isn't in the voiceover, reveals are spread evenly). Icons:
+`agent`, `target`, `list`, `bolt`, `shield`, `chat`, `user`, `flow`, `code`.
+
 Every scene has a unique `id` and may have `voiceover` (English narration, also used for the burned-in
-captions) and `durationInSeconds` (override). Video-level options: `fps` (30/60), `captions`,
-`voice` (`name`, `rate`, `lexicon` for TTS pronunciation fixes), `music` (`file`, `volume`),
-`coverAtSeconds`, `publish`. The full contract is in [src/schema/video.ts](src/schema/video.ts).
+captions), `durationInSeconds` (override) and `sfx` (sound effects, below). Video-level options: `fps`
+(30/60), `captions`, `voice` (below), `music` (`file`, `volume`), `coverAtSeconds`, `publish`. The full
+contract is in [src/schema/video.ts](src/schema/video.ts).
 
 ### Timing, voice and captions
 
 - A scene lasts as long as its voiceover audio (+ short padding). Without audio, the length is
   estimated at 150 words/minute, so you can preview before recording.
-- `npm run voice` uses the voices built into Windows (fully offline). Your own recordings
-  (`audio/<scene-id>.wav|mp3|m4a`) always take priority and are never overwritten.
+- `npm run voice` makes **draft** voiceovers. Your own recordings (`audio/<scene-id>.wav|mp3|m4a`)
+  always take priority and are never overwritten.
+  - Default `"provider": "windows"`: the voices built into Windows (`name`, `rate`), fully offline.
+  - `"provider": "elevenlabs"`: expressive cloud voices. Needs `ELEVENLABS_API_KEY` in `.env`
+    ([SETUP.md](SETUP.md)); `npm run voice -- --voices` lists the voice IDs on your account.
+
+    ```json
+    "voice": {
+      "provider": "elevenlabs",
+      "elevenlabs": { "voiceId": "TX3LPaxmHKxFdv7VOQHJ", "voiceName": "Liam", "model": "eleven_v4", "stability": 0.5, "seed": 7 }
+    }
+    ```
+
+    `model`: `eleven_v4` (most expressive), `eleven_v3` (expressive) or `eleven_multilingual_v2`
+    (steady; also uses `style` and `speed`). Lower `stability` = more emotion. With v3/v4 you can direct
+    the delivery with audio tags in the voiceover, e.g. `"[excited] Try it free!"`. Tags are never
+    shown in captions. `lexicon` fixes pronunciation for both providers.
 - Captions are generated from the voiceover **text**, so they are always spelled correctly; word
   timing is spread across each scene's audio.
 - `npm run validate` warns when a video is outside the 30-60 second target.
+
+### Music, sound effects and loudness
+
+- `music`: a royalty-free track in `audio/`, looped with a 1 s fade in/out. With ElevenLabs or recorded
+  voices, `volume` 0.03-0.04 keeps a -14 LUFS track about 20 dB under the voice (STYLE.md).
+- `sfx` on any scene: `[{ "file": "sfx/pop.wav", "cue": "Subagents", "volume": 0.45 }]`. The sound plays
+  when the `cue` word is spoken, or `atSeconds` after the scene starts. Files live in `audio/sfx/`.
+- Every render is **mastered** to -14 LUFS / -1.5 dBTP (two-pass loudnorm with Remotion's bundled
+  FFmpeg; the video stream is copied untouched), so voices from any source end up equally loud.
 
 ## Commands
 
@@ -119,7 +151,7 @@ captions) and `durationInSeconds` (override). Video-level options: `fps` (30/60)
 | `npm run new -- "Title"` | Create a new numbered video folder |
 | `npm run list` | Duration, voiceover coverage and render status of every video |
 | `npm run validate [-- <video>]` | Check content, assets, audio and duration |
-| `npm run voice -- <video>` / `-- --all` | Generate offline voiceovers (`--force`, `--voices` to list voices) |
+| `npm run voice -- <video>` / `-- --all` | Generate draft voiceovers, Windows or ElevenLabs (`--force`, `--voices` to list voices) |
 | `npm run dev` | Open Remotion Studio |
 | `npm run render -- <video>` | Render one video (`--force`, `--concurrency N`) |
 | `npm run render:all` | Render every video; unchanged videos are skipped |
@@ -143,7 +175,8 @@ public/      fonts (OFL) and brand logo
 videos/      one folder per video
 schema/      generated JSON Schema for editor autocomplete
 tests/       unit tests
-docs/        channel playbook: strategy, content rules, idea bank, original scripts
+docs/        channel playbook: strategy, content rules, idea bank, original scripts,
+             WORKFLOW.md (start-to-finish workflow, decision log, open items)
 ```
 
 ## Branding and logo
@@ -163,4 +196,7 @@ rule, corporate-PC safety rules, the proxy setting and the git workflow.
   (`public/fonts/OFL-*.txt`).
 - Remotion is free for individuals and small companies; see the
   [Remotion licence](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md).
-- Background music must be royalty-free and cleared for YouTube and Instagram.
+- Background music must be royalty-free and cleared for YouTube and Instagram. Record each track and
+  sound effect (source, licence) in the video's `script.md` / `audio/sfx/SOURCES.txt`.
+- ElevenLabs: the free plan is for non-commercial use only. Publishing a video with an ElevenLabs voice
+  needs a paid plan (Starter or higher); a draft that you replace with your own recording does not.

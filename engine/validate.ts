@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { cueOffsetFrames } from "../src/lib/captions.ts";
 import { buildTimeline, TARGET_MAX_SECONDS, TARGET_MIN_SECONDS } from "../src/lib/timing.ts";
 import { findSceneAudioFiles, listAudioFiles } from "./media.ts";
 import { assetsDir, audioDir } from "./paths.ts";
@@ -49,6 +50,14 @@ export const validateVideo = async (slug: string): Promise<ValidationReport> => 
     }
     if (scene.type === "image" && !existsSync(path.join(assetsDir(slug), scene.file))) {
       report.errors.push(`Scene '${scene.id}': assets/${scene.file} not found.`);
+    }
+    for (const sfx of scene.sfx) {
+      if (!existsSync(path.join(audioDir(slug), sfx.file))) {
+        report.errors.push(`Scene '${scene.id}': sfx audio/${sfx.file} not found.`);
+      }
+      if (sfx.cue && (!scene.voiceover || cueOffsetFrames(scene.voiceover, sfx.cue, 100) === null)) {
+        report.warnings.push(`Scene '${scene.id}': sfx cue '${sfx.cue}' is not in the voiceover; it plays at ${sfx.atSeconds ?? 0}s.`);
+      }
     }
     if (scene.type === "code") {
       const lines = scene.code.split("\n");

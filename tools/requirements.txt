@@ -1,0 +1,4 @@
+# Python tools for the video workspace (installed into .venv/, see SETUP.md).
+# Upgrade yt-dlp when YouTube downloads start failing: .venv\Scripts\python -m pip install -U "yt-dlp[default]"
+openai-whisper==20250625
+yt-dlp[default]==2026.12.12

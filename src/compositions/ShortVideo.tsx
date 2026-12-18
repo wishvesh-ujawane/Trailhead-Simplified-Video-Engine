@@ -13,7 +13,8 @@ import { BrandHeader } from "../components/BrandHeader";
 import { Captions } from "../components/Captions";
 import { ProgressBar } from "../components/ProgressBar";
 import { buildCaptionPages } from "../lib/captions";
-import type { VideoMeta } from "../lib/meta";
+import { mediaPath, type VideoMeta } from "../lib/meta";
+import { buildSfxEvents } from "../lib/sfx";
 import { buildTimeline } from "../lib/timing";
 import { SceneRenderer } from "../scenes/SceneRenderer";
 import type { VideoSpec } from "../schema/video";
@@ -38,6 +39,7 @@ export const ShortVideo: React.FC<ShortVideoProps> = ({ slug, spec, meta }) => {
     () => (spec.captions ? buildCaptionPages(timeline) : []),
     [spec.captions, timeline],
   );
+  const sfx = useMemo(() => buildSfxEvents(timeline), [timeline]);
 
   // The CTA scene shows the big logo, so fade the small header out there.
   const headerOpacity = Math.min(
@@ -80,6 +82,16 @@ export const ShortVideo: React.FC<ShortVideoProps> = ({ slug, spec, meta }) => {
           </Sequence>
         ) : null,
       )}
+      {sfx.map((event, i) => (
+        <Sequence
+          key={`sfx-${event.sceneId}-${i}`}
+          name={`sfx - ${event.file}`}
+          from={event.frame}
+          layout="none"
+        >
+          <Audio src={staticFile(mediaPath(slug, "audio", ...event.file.split("/")))} volume={event.volume} />
+        </Sequence>
+      ))}
       {meta.music ? (
         <Audio
           src={staticFile(meta.music.src)}

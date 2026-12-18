@@ -7,6 +7,25 @@ const kebab = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 const text = (max: number) => z.string().trim().min(1).max(max);
 
+const sfxCue = z.object({
+  file: z
+    .string()
+    .min(1)
+    .describe("File inside videos/<slug>/audio/, e.g. 'sfx/pop.wav'."),
+  cue: z
+    .string()
+    .trim()
+    .min(1)
+    .optional()
+    .describe("Voiceover word that triggers the sound (same matching as scene cues)."),
+  atSeconds: z
+    .number()
+    .min(0)
+    .optional()
+    .describe("Seconds after the scene starts. Used when there is no cue (default 0)."),
+  volume: z.number().min(0).max(1).default(0.5),
+});
+
 const sceneBase = {
   id: z
     .string()
@@ -14,13 +33,16 @@ const sceneBase = {
     .describe("Unique per video. Voiceover file: audio/<id>.wav|mp3|m4a"),
   voiceover: text(600)
     .optional()
-    .describe("English narration. Also used for burned-in captions."),
+    .describe(
+      "English narration. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
+    ),
   durationInSeconds: z
     .number()
     .min(1)
     .max(30)
     .optional()
     .describe("Force the scene length. Default: voiceover length + padding."),
+  sfx: z.array(sfxCue).max(6).default([]).describe("Sound effects played during this scene."),
 };
 
 export const hookScene = z.object({
@@ -112,6 +134,58 @@ export const imageScene = z.object({
   fit: z.enum(["cover", "contain"]).default("contain"),
 });
 
+export const ICONS = [
+  "agent",
+  "target",
+  "list",
+  "bolt",
+  "shield",
+  "chat",
+  "user",
+  "flow",
+  "code",
+] as const;
+
+const cue = z
+  .string()
+  .trim()
+  .min(1)
+  .optional()
+  .describe("Voiceover word that reveals this element (default: its first word).");
+
+export const breakdownScene = z.object({
+  type: z.literal("breakdown"),
+  ...sceneBase,
+  heading: text(60).optional(),
+  hub: text(30).describe("Label of the central node, e.g. 'Agent'."),
+  hubIcon: z.enum(ICONS).default("agent"),
+  parts: z
+    .array(
+      z.object({
+        title: text(24),
+        detail: text(60),
+        icon: z.enum(ICONS).default("bolt"),
+        cue,
+      }),
+    )
+    .min(2)
+    .max(4),
+});
+
+export const chatScene = z.object({
+  type: z.literal("chat"),
+  ...sceneBase,
+  agentName: text(30).default("Agentforce"),
+  user: text(90).describe("The user's message."),
+  steps: z
+    .array(z.object({ label: text(20), value: text(40), cue }))
+    .max(4)
+    .default([])
+    .describe("Reasoning steps shown between the question and the reply."),
+  reply: text(140),
+  replyCue: cue,
+});
+
 export const ctaScene = z.object({
   type: z.literal("cta"),
   ...sceneBase,
@@ -128,6 +202,8 @@ export const sceneSchema = z.discriminatedUnion("type", [
   codeScene,
   questionScene,
   imageScene,
+  breakdownScene,
+  chatScene,
   ctaScene,
 ]);
 
@@ -143,15 +219,38 @@ export const videoSchema = z
     captions: z.boolean().default(true),
     voice: z
       .object({
-        name: z.string().default("Microsoft Zira Desktop"),
-        rate: z.number().int().min(-10).max(10).default(0),
+        provider: z
+          .enum(["windows", "elevenlabs"])
+          .default("windows")
+          .describe("'windows' = offline System.Speech voices; 'elevenlabs' = cloud voices (ELEVENLABS_API_KEY in .env)."),
+        name: z.string().default("Microsoft Zira Desktop").describe("Windows voice name."),
+        rate: z.number().int().min(-10).max(10).default(0).describe("Windows voice rate."),
         lexicon: z
           .record(z.string(), z.string())
           .default({})
           .describe("TTS-only pronunciation fixes, e.g. { \"SOQL\": \"sock-el\" }."),
+        elevenlabs: z
+          .object({
+            voiceId: z.string().min(1).describe("Voice ID; list them with `npm run voice -- --voices`."),
+            voiceName: z.string().optional().describe("Human-readable name (documentation only)."),
+            model: z
+              .string()
+              .default("eleven_v3")
+              .describe("eleven_v3 (expressive, audio tags), eleven_v4 (text-to-dialogue endpoint), eleven_multilingual_v2 (steady)."),
+            stability: z.number().min(0).max(1).default(0.5).describe("Lower = more expressive."),
+            similarityBoost: z.number().min(0).max(1).default(0.75),
+            style: z.number().min(0).max(1).default(0).describe("Style exaggeration (v2 models only)."),
+            speed: z.number().min(0.7).max(1.2).default(1).describe("Speech speed (v2 models only)."),
+            seed: z.number().int().min(0).max(4294967295).optional().describe("Best-effort repeatable takes."),
+          })
+          .optional(),
       })
       .prefault({})
-      .describe("Offline Windows text-to-speech settings for `npm run voice`."),
+      .refine((v) => v.provider !== "elevenlabs" || v.elevenlabs !== undefined, {
+        message: "voice.provider 'elevenlabs' needs voice.elevenlabs.voiceId.",
+        path: ["elevenlabs"],
+      })
+      .describe("Draft voiceover settings for `npm run voice`."),
     music: z
       .object({
         file: z.string().min(1).describe("File name inside videos/<slug>/audio/"),
@@ -202,3 +301,4 @@ export type VideoSpec = z.output<typeof videoSchema>;
 export type Scene = VideoSpec["scenes"][number];
 export type SceneType = Scene["type"];
 export type CodeLanguage = (typeof CODE_LANGUAGES)[number];
+export type IconName = (typeof ICONS)[number];

@@ -1,6 +1,8 @@
 import type { TimelineScene } from "../lib/timing";
 import type { VideoMeta } from "../lib/meta";
+import { BreakdownScene } from "./BreakdownScene";
 import { BulletsScene } from "./BulletsScene";
+import { ChatScene } from "./ChatScene";
 import { CodeScene } from "./CodeScene";
 import { CompareScene } from "./CompareScene";
 import { CtaScene } from "./CtaScene";
@@ -15,7 +17,14 @@ export const SceneRenderer: React.FC<{
   readonly slug: string;
   readonly meta: VideoMeta;
 }> = ({ item, slug, meta }) => {
-  const common = { durationInFrames: item.durationInFrames, slug, meta };
+  const common = {
+    durationInFrames: item.durationInFrames,
+    voice: item.voice
+      ? { startFrame: item.voice.startFrame - item.from, durationInFrames: item.voice.durationInFrames }
+      : null,
+    slug,
+    meta,
+  };
   const { scene } = item;
   switch (scene.type) {
     case "hook":
@@ -32,6 +41,10 @@ export const SceneRenderer: React.FC<{
       return <QuestionScene scene={scene} {...common} />;
     case "image":
       return <ImageScene scene={scene} {...common} />;
+    case "breakdown":
+      return <BreakdownScene scene={scene} {...common} />;
+    case "chat":
+      return <ChatScene scene={scene} {...common} />;
     case "cta":
       return <CtaScene scene={scene} {...common} />;
   }

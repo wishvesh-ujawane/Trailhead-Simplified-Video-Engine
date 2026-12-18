@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { buildCaptionPages, buildCaptions } from "../src/lib/captions.ts";
+import { buildCaptionPages, buildCaptions, cueOffsetFrames } from "../src/lib/captions.ts";
 import { emptyMeta } from "../src/lib/meta.ts";
+import { buildSfxEvents } from "../src/lib/sfx.ts";
 import {
   buildTimeline,
   estimateSpeechSeconds,
@@ -102,6 +103,51 @@ describe("captions", () => {
 
     const pages = buildCaptionPages(t);
     expect(pages.some((p) => p.text.includes("here.") && p.text.includes("Second"))).toBe(false);
+  });
+
+  it("finds when a cue word is spoken, matching caption word timing", () => {
+    // Weights are word length + 3: "Every"=8, "agent"=8, "has"=6, "three"=8, "subagents."=13 (total 43).
+    const text = "Every agent has three subagents.";
+    expect(cueOffsetFrames(text, "Every", 430)).toBe(0);
+    expect(cueOffsetFrames(text, "Subagent", 430)).toBe(300);
+    expect(cueOffsetFrames(text, "has three", 430)).toBe(160);
+    expect(cueOffsetFrames(text, "actions", 430)).toBeNull();
+  });
+
+  it("never captions or times ElevenLabs audio tags", () => {
+    const v = spec({
+      scenes: [{ type: "hook", id: "a", headline: "x", voiceover: "[excited] Agents get the work [pause] done." }],
+    });
+    const caps = buildCaptions(buildTimeline(v, emptyMeta("t")));
+    expect(caps.map((c) => c.text.trim())).toEqual(["Agents", "get", "the", "work", "done."]);
+    expect(estimateSpeechSeconds("[excited] Agents get the work [pause] done.")).toBe(estimateSpeechSeconds("Agents get the work done."));
+  });
+});
+
+describe("buildSfxEvents", () => {
+  it("places sounds on their cue word, or at atSeconds after the scene start", () => {
+    const v = spec({
+      scenes: [
+        { type: "hook", id: "a", headline: "x", durationInSeconds: 2 },
+        {
+          type: "hook",
+          id: "b",
+          headline: "x",
+          voiceover: "Every agent has three subagents.",
+          sfx: [{ file: "sfx/pop.wav", cue: "subagents" }, { file: "sfx/whoosh.wav", atSeconds: 1 }, { file: "sfx/x.wav", cue: "missing" }],
+        },
+      ],
+    });
+    const meta = emptyMeta("t");
+    meta.audio.b = { src: "media/t/audio/b.wav", durationInSeconds: 4.3 };
+    const t = buildTimeline(v, meta);
+    const b = t.scenes[1];
+    const [pop, whoosh, missing] = buildSfxEvents(t);
+
+    expect(pop).toMatchObject({ sceneId: "b", file: "sfx/pop.wav", volume: 0.5 });
+    expect(pop.frame).toBe(b.voice!.startFrame + cueOffsetFrames("Every agent has three subagents.", "subagents", b.voice!.durationInFrames)!);
+    expect(whoosh.frame).toBe(b.from + 30);
+    expect(missing.frame).toBe(b.from);
   });
 });
 

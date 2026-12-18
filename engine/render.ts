@@ -6,6 +6,7 @@ import { bundle } from "@remotion/bundler";
 import { ensureBrowser, renderMedia, renderStill, selectComposition } from "@remotion/renderer";
 import { buildCaptionPages, captionPagesToSrtLines } from "../src/lib/captions.ts";
 import { buildTimeline } from "../src/lib/timing.ts";
+import { masterLoudness } from "./master.ts";
 import { probeVideo } from "./media.ts";
 import { ENTRY_POINT, outDir, PUBLIC_DIR, ROOT, videoDir } from "./paths.ts";
 import { buildMeta, sync } from "./sync.ts";
@@ -120,6 +121,8 @@ export const renderVideos = async (slugs: string[], { force = false, concurrency
       onProgress: ({ progress }) => progressLine("render", progress),
     });
     if (process.stdout.isTTY) process.stdout.write("\n");
+    const mastered = await masterLoudness(mp4);
+    if (mastered) console.log(`  audio mastered: ${mastered.before.toFixed(1)} -> ${mastered.after} LUFS`);
 
     const coverFrame = Math.min(
       composition.durationInFrames - 1,

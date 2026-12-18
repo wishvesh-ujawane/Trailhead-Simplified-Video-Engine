@@ -3,6 +3,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { listElevenLabsVoices } from "./elevenlabs.ts";
 import { createVideo } from "./new-video.ts";
 import { outDir, ROOT } from "./paths.ts";
 import { renderVideos } from "./render.ts";
@@ -16,7 +17,7 @@ const HELP = `Trailhead Simplified video engine
   npm run new -- "Title"           Create videos/<NNN-slug>/ with a starter video.json
   npm run list                     Show all videos with duration, voice and render status
   npm run validate [-- <video>]    Check content, assets and timing (all videos by default)
-  npm run voice -- <video>|--all   Generate offline Windows TTS voiceovers  [--force] [--voices]
+  npm run voice -- <video>|--all   Generate draft voiceovers (Windows or ElevenLabs) [--force] [--voices]
   npm run render -- <video>        Render MP4 + cover + SRT + post text     [--force] [--concurrency N]
   npm run render:all               Render every video (unchanged ones are skipped)
   npm run sync                     Refresh generated files for Studio (run by dev/render)
@@ -80,11 +81,18 @@ const main = async () => {
     }
     case "voice": {
       if (values.voices) {
-        console.log(listWindowsVoices().join("\n") || "No Windows voices found.");
+        console.log("Windows voices (voice.name):");
+        console.log(listWindowsVoices().map((v) => `  ${v}`).join("\n") || "  none found");
+        if (process.env.ELEVENLABS_API_KEY) {
+          console.log("\nElevenLabs voices (voice.elevenlabs.voiceId):");
+          console.log((await listElevenLabsVoices()).map((v) => `  ${v}`).join("\n"));
+        } else {
+          console.log("\nElevenLabs: set ELEVENLABS_API_KEY in .env to list its voices.");
+        }
         return 0;
       }
       for (const slug of resolveSlugs(positionals, values.all)) {
-        const { generated, kept } = generateVoiceovers(slug, { force: values.force });
+        const { generated, kept } = await generateVoiceovers(slug, { force: values.force });
         console.log(`${slug}: generated ${generated.length} file(s)${generated.length ? ` (${generated.join(", ")})` : ""}`);
         kept.forEach((k) => console.log(`    kept ${k}`));
       }

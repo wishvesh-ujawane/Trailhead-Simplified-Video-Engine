@@ -1,18 +1,20 @@
-// Draft voiceovers with the text-to-speech voices built into Windows (System.Speech).
-// Fully offline: no accounts, API keys or network calls.
+// Draft voiceovers: offline Windows voices (System.Speech) by default, or ElevenLabs
+// (cloud, needs ELEVENLABS_API_KEY) when video.json sets voice.provider = "elevenlabs".
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { stripAudioTags } from "../src/lib/timing.ts";
 import type { VideoSpec } from "../src/schema/video.ts";
+import { ELEVENLABS_EXTENSION, elevenLabsSpeech } from "./elevenlabs.ts";
 import { findSceneAudioFiles } from "./media.ts";
 import { audioDir } from "./paths.ts";
 import { loadVideo } from "./videos.ts";
 
 // Tracks which audio files were generated (vs. recorded by a human).
 const MANIFEST = ".tts.json";
-type Manifest = Record<string, { hash: string; size: number }>;
+type Manifest = Record<string, { hash: string; size: number; file?: string }>;
 
 // Single-quoted strings only: the script is passed as one -Command argument.
 const PS_SCRIPT = [
@@ -49,16 +51,48 @@ export const listWindowsVoices = (): string[] => {
   return result.status === 0 ? result.stdout.split(/\r?\n/).filter(Boolean) : [];
 };
 
+// Windows keeps its original hash inputs so existing drafts are not regenerated.
 const ttsHash = (text: string, voice: VideoSpec["voice"]) =>
-  createHash("sha256").update(JSON.stringify([text, voice.name, voice.rate])).digest("hex").slice(0, 16);
+  createHash("sha256")
+    .update(
+      JSON.stringify(
+        voice.provider === "elevenlabs" ? [text, voice.provider, voice.elevenlabs] : [text, voice.name, voice.rate],
+      ),
+    )
+    .digest("hex")
+    .slice(0, 16);
 
-export const generateVoiceovers = (slug: string, { force = false } = {}) => {
+type Job = { id: string; text: string; out: string; hash: string };
+
+const runWindowsTts = (jobs: Job[], voice: VideoSpec["voice"]) => {
   if (process.platform !== "win32") {
-    throw new Error("Offline TTS uses Windows voices. On other systems, record audio/<scene-id>.wav instead.");
+    throw new Error("Offline TTS uses Windows voices. Use voice.provider 'elevenlabs' or record audio/<scene-id>.wav.");
   }
+  const tmp = mkdtempSync(path.join(os.tmpdir(), "ts-tts-"));
+  try {
+    const jobsFile = path.join(tmp, "jobs.json");
+    writeFileSync(jobsFile, JSON.stringify(jobs.map(({ text, out }) => ({ text: stripAudioTags(text), out }))), "utf8");
+    const result = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", PS_SCRIPT], {
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        TS_TTS_JOBS: jobsFile,
+        TS_TTS_VOICE: voice.name,
+        TS_TTS_RATE: String(voice.rate),
+      },
+    });
+    if (result.stderr.trim()) console.warn(result.stderr.trim());
+    if (result.status !== 0) throw new Error(`Windows TTS failed (exit ${result.status}).`);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+};
+
+export const generateVoiceovers = async (slug: string, { force = false } = {}) => {
   const video = loadVideo(slug);
   if (!video.spec) throw new Error(`${slug} is invalid. Run 'npm run validate -- ${slug}'.`);
   const { voice } = video.spec;
+  const extension = voice.provider === "elevenlabs" ? ELEVENLABS_EXTENSION : ".wav";
 
   const dir = audioDir(slug);
   mkdirSync(dir, { recursive: true });
@@ -67,7 +101,7 @@ export const generateVoiceovers = (slug: string, { force = false } = {}) => {
     ? (JSON.parse(readFileSync(manifestFile, "utf8")) as Manifest)
     : {};
 
-  const jobs: { id: string; text: string; out: string; hash: string }[] = [];
+  const jobs: Job[] = [];
   const kept: string[] = [];
   for (const scene of video.spec.scenes) {
     if (!scene.voiceover) continue;
@@ -80,7 +114,7 @@ export const generateVoiceovers = (slug: string, { force = false } = {}) => {
       existing.length > 0 &&
       (!generated ||
         existing.length > 1 ||
-        path.extname(existing[0]) !== ".wav" ||
+        path.basename(existing[0]) !== (generated.file ?? `${scene.id}.wav`) ||
         statSync(existing[0]).size !== generated.size);
     if (isRecording) {
       kept.push(`${scene.id} (recorded audio kept)`);
@@ -90,30 +124,26 @@ export const generateVoiceovers = (slug: string, { force = false } = {}) => {
       kept.push(`${scene.id} (up to date)`);
       continue;
     }
-    jobs.push({ id: scene.id, text, out: path.join(dir, `${scene.id}.wav`), hash });
+    jobs.push({ id: scene.id, text, out: path.join(dir, `${scene.id}${extension}`), hash });
   }
 
-  if (jobs.length) {
-    const tmp = mkdtempSync(path.join(os.tmpdir(), "ts-tts-"));
-    try {
-      const jobsFile = path.join(tmp, "jobs.json");
-      writeFileSync(jobsFile, JSON.stringify(jobs.map(({ text, out }) => ({ text, out }))), "utf8");
-      const result = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", PS_SCRIPT], {
-        encoding: "utf8",
-        env: {
-          ...process.env,
-          TS_TTS_JOBS: jobsFile,
-          TS_TTS_VOICE: voice.name,
-          TS_TTS_RATE: String(voice.rate),
-        },
-      });
-      if (result.stderr.trim()) console.warn(result.stderr.trim());
-      if (result.status !== 0) throw new Error(`Windows TTS failed (exit ${result.status}).`);
-    } finally {
-      rmSync(tmp, { recursive: true, force: true });
+  const saveManifest = () => writeFileSync(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`);
+  const record = (job: Job) => {
+    // Remove the previous generated draft if it had another format (e.g. .wav -> .mp3).
+    for (const old of findSceneAudioFiles(slug, job.id)) if (old !== job.out) rmSync(old);
+    manifest[job.id] = { hash: job.hash, size: statSync(job.out).size, file: path.basename(job.out) };
+  };
+
+  if (voice.provider === "elevenlabs" && voice.elevenlabs) {
+    for (const job of jobs) {
+      writeFileSync(job.out, await elevenLabsSpeech(job.text, voice.elevenlabs));
+      record(job);
+      saveManifest(); // keep progress if a later request fails
     }
-    for (const job of jobs) manifest[job.id] = { hash: job.hash, size: statSync(job.out).size };
-    writeFileSync(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`);
+  } else if (jobs.length) {
+    runWindowsTts(jobs, voice);
+    jobs.forEach(record);
+    saveManifest();
   }
 
   return { generated: jobs.map((j) => j.id), kept };
