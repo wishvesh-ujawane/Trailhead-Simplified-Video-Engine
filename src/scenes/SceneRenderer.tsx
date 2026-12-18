@@ -20,11 +20,17 @@ export const SceneRenderer: React.FC<{
   readonly item: TimelineScene;
   readonly slug: string;
   readonly meta: VideoMeta;
-}> = ({ item, slug, meta }) => {
+  readonly fps: number;
+}> = ({ item, slug, meta, fps }) => {
   const common = {
     durationInFrames: item.durationInFrames,
     voice: item.voice
-      ? { startFrame: item.voice.startFrame - item.from, durationInFrames: item.voice.durationInFrames }
+      ? {
+          startFrame: item.voice.startFrame - item.from,
+          durationInFrames: item.voice.durationInFrames,
+          words: item.voice.words,
+          fps,
+        }
       : null,
     slug,
     meta,

@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "language": {
+      "default": "hi-Latn",
+      "description": "Default language of new videos (video.json can override).",
+      "type": "string",
+      "enum": [
+        "en",
+        "hi-Latn"
+      ]
+    },
+    "voice": {
+      "description": "Default voice. A video's elevenlabs block with its own voiceId replaces this one.",
+      "type": "object",
+      "properties": {
+        "provider": {
+          "default": "windows",
+          "description": "'windows' = offline System.Speech voices; 'elevenlabs' = cloud voices (ELEVENLABS_API_KEY in .env).",
+          "type": "string",
+          "enum": [
+            "windows",
+            "elevenlabs"
+          ]
+        },
+        "name": {
+          "default": "Microsoft Zira Desktop",
+          "description": "Windows voice name.",
+          "type": "string"
+        },
+        "rate": {
+          "default": 0,
+          "description": "Windows voice rate.",
+          "type": "integer",
+          "minimum": -10,
+          "maximum": 10
+        },
+        "lexicon": {
+          "default": {},
+          "description": "TTS-only pronunciation fixes, e.g. { \"SOQL\": \"so-quel\" }. Merged over project.json's lexicon.",
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "maxPauseSeconds": {
+          "description": "Legacy: shorten every pause in generated drafts to this length. With word timings, use 'pace' instead.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 2
+        },
+        "elevenlabs": {
+          "type": "object",
+          "properties": {
+            "voiceId": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Voice ID; list them with `npm run voice -- --voices`."
+            },
+            "voiceName": {
+              "description": "Human-readable name (documentation only).",
+              "type": "string"
+            },
+            "model": {
+              "default": "eleven_v3",
+              "description": "eleven_v4 (most expressive, text-to-dialogue endpoint), eleven_v3 (audio tags), eleven_multilingual_v2 (steady).",
+              "type": "string"
+            },
+            "languageCode": {
+              "description": "Sent as language_code to enforce a language (e.g. 'hi' for Hinglish). Omit to let the model decide.",
+              "type": "string",
+              "pattern": "^[a-z]{2}$"
+            },
+            "stability": {
+              "default": 0.5,
+              "description": "Lower = more expressive.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "similarityBoost": {
+              "default": 0.75,
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "style": {
+              "default": 0,
+              "description": "Style exaggeration (v2 models only).",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "speed": {
+              "default": 1,
+              "description": "Speech speed (v2 models only).",
+              "type": "number",
+              "minimum": 0.7,
+              "maximum": 1.2
+            },
+            "seed": {
+              "description": "Best-effort repeatable takes.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "required": [
+            "voiceId"
+          ]
+        }
+      }
+    },
+    "lexicon": {
+      "default": {},
+      "description": "Pronunciation fixes for every video, e.g. { \"SOQL\": \"so-quel\" }. A video's voice.lexicon wins.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "pace": {
+      "type": "object",
+      "properties": {
+        "targetWpm": {
+          "default": [
+            130,
+            150
+          ],
+          "description": "Words-per-minute band for each scene's voiceover.",
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 80,
+              "maximum": 250
+            },
+            {
+              "type": "integer",
+              "minimum": 80,
+              "maximum": 250
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "sentencePauseSeconds": {
+          "default": 0.45,
+          "description": "Pause after . ? ! (inserted or trimmed).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "commaPauseSeconds": {
+          "default": 0.2,
+          "description": "Minimum pause after , ; :",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "maxPauseSeconds": {
+          "default": 0.7,
+          "description": "Any other pause is trimmed to this.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 3
+        },
+        "maxTempoCorrection": {
+          "default": 0.1,
+          "description": "Largest automatic speed change to reach the wpm band (0.1 = 10%; STYLE.md: never beyond 1.1x).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.1
+        }
+      }
+    },
+    "captionPages": {
+      "type": "object",
+      "properties": {
+        "minWords": {
+          "default": 2,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "maxWords": {
+          "default": 4,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "maxChars": {
+          "default": 22,
+          "description": "Longest page, in characters.",
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 40
+        },
+        "breakOnPauseMs": {
+          "default": 250,
+          "description": "Start a new page after a pause this long.",
+          "type": "integer",
+          "minimum": 50,
+          "maximum": 2000
+        }
+      }
+    },
+    "budget": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "monthlyUsd": {
+          "default": 10,
+          "description": "Cap for ALL paid APIs together (USD per calendar month).",
+          "type": "number",
+          "minimum": 0
+        },
+        "elevenlabsPlanUsd": {
+          "default": 6,
+          "description": "ElevenLabs subscription, counted against the cap first.",
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

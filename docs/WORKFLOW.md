@@ -6,7 +6,7 @@ along the way and why. Details live in the linked docs; this page ties them toge
 | Doc | What it covers |
 |-----|----------------|
 | [README.md](../README.md) | The engine: `video.json`, scene types, voice/music/SFX fields, commands |
-| [AGENTS.md](../AGENTS.md) | Non-negotiable rules (English only, one folder per video, corporate-PC safety) |
+| [AGENTS.md](../AGENTS.md) | Non-negotiable rules (language setting, one folder per video, approved APIs, corporate-PC safety) |
 | [SETUP.md](../SETUP.md) | The five tools (Remotion, HyperFrames, FFmpeg, Whisper, yt-dlp), ElevenLabs, music and SFX sources |
 | [STYLE.md](../STYLE.md) | Edit style learned from three reference Shorts, translated to the brand |
 | [CONTENT-RULES.md](CONTENT-RULES.md) | Script skeleton, signature lines, screen-share rules |
@@ -35,11 +35,13 @@ $env:PYTHONIOENCODING = "utf-8"    # Whisper/yt-dlp output on this console
      user conversations, `code` for Apex, `compare` for this-vs-that, `bridge` for "usual advice fails +
      roadmap", `counter` for limits, `flow` for Flow-vs-code, `reveal` for before/after answers.
    - Add `cue` words so animations land on the spoken word.
-4. **Draft the voice:** `npm run voice -- 003`.
-   - With `voice.provider: "elevenlabs"`, use audio tags (`[excited]`, `[curious]`) sparingly, 1-2 per
-     scene. Tags are never captioned.
-   - The draft sets the timing. For publishing, record your own voice with the same file names
-     (`audio/<scene-id>.wav|mp3|m4a`) and delete the draft `.mp3`.
+4. **Make the voice:** `npm run voice -- 003` (check the cost first with `--dry-run`).
+   - The ElevenLabs channel voice comes from `project.json`; each clip gets word timings
+     (`audio/<scene-id>.align.json`) and is shaped to 130-150 wpm with a pause after every sentence.
+     Captions, scene cues and SFX then land on the real spoken word.
+   - Use audio tags (`[excited]`, `[curious]`) sparingly, 1-2 per scene. Tags are never captioned.
+   - Your own recordings (`audio/<scene-id>.wav|mp3|m4a`) still win and are never overwritten; run
+     `npm run align -- 003` (local Whisper, free) to give them exact caption timings too.
 5. **Add music and SFX:**
    - Copy a normalised CC0 track into `audio/` and set `music.volume` about 0.035.
    - Copy the sounds you need into `audio/sfx/`, list them in `audio/sfx/SOURCES.txt`, and add `sfx`
@@ -69,7 +71,9 @@ $env:PYTHONIOENCODING = "utf-8"    # Whisper/yt-dlp output on this console
 | Tools | Remotion 4.0.549, HyperFrames 0.10.46 (telemetry off), FFmpeg 9.1, Whisper + yt-dlp in `.venv` (`tools\test-tools.ps1` passes all five) |
 | Style | STYLE.md, from 3 references measured with HyperFrames, Whisper and FFmpeg (`references/analysis/`) |
 | Scene types | hook (`rise`/`slam`, badge-wall `myth`), title, bullets, compare, code, question, image, cta (+ YouTube/Instagram `channels`), breakdown, chat, **bridge**, **counter**, **flow**, **reveal**; any scene can show a `step` chip ("1 / 3") |
-| Voice | Windows TTS (offline) or **ElevenLabs** (`eleven_v4` / `eleven_v3`, audio tags) |
+| Voice | **ElevenLabs** (`eleven_v4`, Starter plan) with word timings and pace shaping, channel defaults in `project.json`; Windows TTS (offline) still available; `npm run align` adds Whisper word timings to recordings |
+| Captions | Karaoke pages of 2-4 words with the mint active-word box, timed from real word timings when present |
+| Language | `project.json` default `hi-Latn` (Hinglish, Roman script); 001-004 pinned to `en` |
 | Audio | Per-scene `sfx` cues timed to spoken words, a looped music bed, automatic -14 LUFS / -1.5 dBTP mastering |
 | Videos | 001 Flow vs Apex, 002 Trigger.new vs Trigger.old (Windows TTS drafts); **003 Intro to Agentforce** (ElevenLabs Liam draft, music, SFX; 48.8 s); **004 Channel intro** "Badges won't get you hired" (first upload; ElevenLabs **Ishaan** draft, Indian-English accent; pauses trimmed; 54.9 s) |
 | Local libraries (git-ignored) | `references/` holds the reference Shorts, analysis, voice samples, Kenney CC0 packs and FreePD CC0 tracks |
@@ -88,7 +92,7 @@ $env:PYTHONIOENCODING = "utf-8"    # Whisper/yt-dlp output on this console
 | 2026-12-18 | Claims are limited to what Salesforce docs state (e.g. no "data masking" claim: it is disabled for agents) | Technical accuracy rule |
 | 2026-12-18 | **ElevenLabs approved** for draft voices; key in git-ignored `.env` | Windows TTS sounded robotic. You chose ElevenLabs over Google Gemini |
 | 2026-12-18 | Kokoro offline TTS **not** installed | It bundles a likely-unsigned espeak-ng DLL (needs approval); you chose cloud instead |
-| 2026-12-18 | Published videos use **your own recorded voice**; AI voice is a draft | Brand rule, and the ElevenLabs free plan is non-commercial |
+| 2026-12-18 | Published videos use **your own recorded voice**; AI voice is a draft | Brand rule, and the ElevenLabs free plan is non-commercial. **Superseded below (ElevenLabs library voice is the published voice)** |
 | 2026-12-18 | Draft voice: **Liam** on `eleven_v4` | The most expressive of 6 male voices measured (pitch SD 4.40 semitones vs Zira 2.57) |
 | 2026-12-18 | Music: FreePD CC0 via archive.org; SFX: Kenney CC0 + a synthesised whoosh | Free for commercial use with no attribution. Pixabay works but has a Content ID claim risk |
 | 2026-12-18 | Every render is loudness-mastered (-14 LUFS, -1.5 dBTP) | ElevenLabs drafts came out at about -21 LUFS; platforms expect about -14 |
@@ -97,6 +101,16 @@ $env:PYTHONIOENCODING = "utf-8"    # Whisper/yt-dlp output on this console
 | 2026-12-18 | The channel is **faceless for now**; the first upload is 004 "Badges won't get you hired" (interview angle), ending on YouTube Subscribe + Instagram Follow (`@trailheadsimplified`) | Your choice. Script: [scripts/channel-intro.md](scripts/channel-intro.md) |
 | 2026-12-18 | Video template **Hook → Bridge → Point 1 → Point 2 (re-hook) → Payoff → CTA** is built in: new scene types `bridge`, `counter`, `flow`, `reveal`, hook `slam`/`myth`, CTA `channels`, header `step` chip, `danger` brand token | Your script format; the motion prompts TS-03/04/07/11/13/14 from MOTION-PROMPTS.md, all drawn in code (no org screenshots) |
 | 2026-12-18 | 004 voice: **Ishaan** (Indian-English accent) on an English script; Point 2 rewritten as an "interview trap" (`flow` scene gains `question`, typing `versus` panel and `buildCue`) | Your choice: English text keeps the English-only rule; the old Point 2 felt flat. Library voices need ElevenLabs Starter for API use |
+| 2026-12-18 | Automation design approved ([AUTOMATION-DESIGN.md](AUTOMATION-DESIGN.md)): realism-first pipeline in 7 phases, each reviewed before the next | Your brief: one command from topic to a reviewed, publish-ready video, with a learning loop |
+| 2026-12-18 | Channel language **Hinglish in Roman script** (`hi-Latn`), set in `project.json`; 001-004 pinned to `en`; Devanagari rejected | PLAN.md's audience; Roman script is what viewers type and search |
+| 2026-12-18 | **ElevenLabs Starter** bought; the ElevenLabs library voice is the **published** voice | Your choice (realism, consistent delivery); your own recordings still work and are never overwritten |
+| 2026-12-18 | Pace **130-150 wpm** with a pause after every sentence; captions **2-4 words** | Your brief and CONTENT-RULES; replaces STYLE.md's 165-185 wpm / 1-3 words |
+| 2026-12-18 | Approved APIs: ElevenLabs, YouTube Data/Analytics, Pexels, Anthropic; all paid APIs capped at **USD 10/month** (`project.json` budget, `npm run spend`) | Your approval; the cap protects against runaway costs |
+| 2026-12-18 | YouTube "altered or synthetic content" ticked by default when an AI voice is used; uploads private until you approve | Conservative default; human approval gate |
+| 2026-12-18 | Metrics will be committed once the repo is **private** | The repo is public today |
+| 2026-12-18 | Channel voice **Viraj** (`FmBhnvP58BK0vz65OOj7`, "Energetic, Clear Narrator") on `eleven_v4`, no `language_code` (auto) | Your pick from an 8-sample Hinglish bake-off (Ishaan, Ani, Raju, Viraj × "hi"/auto) |
+| 2026-12-18 | `.venv` kept (Whisper is used by `npm run align`); hidden from VS Code's explorer, search and watcher via `.vscode/settings.json` | It was already git-ignored; the noise came from VS Code indexing its ~27,800 files |
+| 2026-12-18 | Word timings: ElevenLabs `/with-timestamps` (character timings → words), pauses and tempo shaped with one edit list applied to audio **and** timings; local Whisper for recordings | Exact captions and cues without paid speech recognition; v4 has no SSML breaks |
 
 ---
 
@@ -132,22 +146,28 @@ section 6).
 | HeyGen share-page MP4 link returns 403 | Open the embed page in a browser and use the player's own video URL |
 | FreePD.com times out; Pixabay returns 403 to scripts | FreePD closed; use the archive.org CC0 mirror. Download Pixabay in a browser |
 | ElevenLabs 402 "Free users cannot use library voices via the API" | Use default voices, or the Starter plan for library voices (e.g. the Indian-English Ishaan / Ani) |
-| Remotion's bundled FFmpeg has no `silenceremove` filter and no raw (`f32le`) muxer | `engine/pauses.ts` decodes to 16-bit WAV, trims pauses in JS and re-encodes (offline, no system FFmpeg needed) |
+| ElevenLabs 401 `missing_permissions` (`user_read`, `models_read`) | The API key is scoped. `npm run voice` then skips the quota check with a warning; give the key "User: read" and "Models: read" when you rotate it |
+| Remotion's bundled FFmpeg has no `silenceremove`/`ebur128` filter and no raw (`f32le`) muxer, but has `atempo` and `libmp3lame` | `engine/pauses.ts` decodes to 16-bit WAV, edits pauses in JS, applies `atempo` and re-encodes (offline, no system FFmpeg needed) |
+| Whisper needs `ffmpeg` on PATH, which agent shells don't see | `npm run align` adds the user PATH (winget FFmpeg) for the Whisper process; transcribing about 50 s takes about 5 minutes on this CPU |
 | Remotion volume > 1 would clip | Don't boost voice gain in the composition; the render's mastering step sets the final loudness |
 
 ---
 
 ## 6. Open items
 
-- [ ] **Rotate the ElevenLabs API key** (it was shown in a chat on 2026-12-18) and update `.env`.
-- [ ] Record your own voiceover for 003 (or upgrade ElevenLabs before publishing the AI voice).
+- [x] ElevenLabs API key: **not rotated** (your decision, 2026-12-18). It lacks "User: read", so `npm run voice`
+      skips the quota check with a warning; check the remaining characters on elevenlabs.io instead.
+- [x] Channel voice picked: **Viraj (auto)** from `out/voice-bakeoff/`, set in `project.json`.
+- [ ] Create the Hinglish sample video (Phase 1 acceptance: caption sync and pace measured on a real render) once you confirm.
 - [ ] Listen to the music and voice alternatives (`references/audio-library/music-freepd-cc0/`,
       `references/voice-samples/`) and swap if preferred.
 - [ ] Decide whether the signature intro line moves **after** the first 3 seconds (STYLE.md) or stays
       first (CONTENT-RULES.md, PLAN.md).
 - [ ] Engine upgrades suggested by STYLE.md: a face/video-footage scene, hard cuts instead of
-      crossfades, mint "active word box" captions at 56 px. (The `danger` token now exists.)
-- [ ] Record your own voiceover for 004 (or upgrade ElevenLabs) before publishing it.
+      crossfades. (The `danger` token and the mint active-word-box captions now exist.)
+- [ ] 003/004: their ElevenLabs drafts are now the published voice (Starter plan). Optionally regenerate them with
+      word timings (`npm run voice -- 004 --force`, about 800 characters each) or time them for free with `npm run align`
+      (done for 004).
 - [ ] Re-render 001 and 002 with `--force` so they get the loudness mastering.
 - [ ] Upload `out/brand/` (profile picture, banner, watermark) in YouTube Studio > Customisation > Branding.
 - [x] Commit the work so far (4f401df, 15a065b, 4297d02 on 2026-12-18; ad849b6, 2e84b12, 8b6b118 later the same day;

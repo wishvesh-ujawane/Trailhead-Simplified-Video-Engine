@@ -1,11 +1,14 @@
 import { cueOffsetFrames } from "../lib/captions";
 import type { Scene, SceneType } from "../schema/video";
-import type { VideoMeta } from "../lib/meta";
+import type { VideoMeta, Word } from "../lib/meta";
 
 // Voiceover window inside the scene (frames relative to the scene start).
 export type SceneVoice = {
   readonly startFrame: number;
   readonly durationInFrames: number;
+  // Real word timings (ms from the voice start) when the clip has a matching .align.json.
+  readonly words: readonly Word[] | null;
+  readonly fps: number;
 };
 
 export type SceneProps<T extends SceneType> = {
@@ -35,6 +38,6 @@ export const cueFrame = (
   fallback: number,
 ) => {
   if (!voiceover || !voice || !keyword) return fallback;
-  const offset = cueOffsetFrames(voiceover, keyword, voice.durationInFrames);
+  const offset = cueOffsetFrames(voiceover, keyword, voice.durationInFrames, voice);
   return offset === null ? fallback : voice.startFrame + offset;
 };

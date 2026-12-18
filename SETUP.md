@@ -18,7 +18,9 @@ Also downloaded on first use (outside this folder):
 - HyperFrames usage telemetry is **off** (`npx hyperframes telemetry disable`, saved in
   `%USERPROFILE%\.hyperframes\config.json`). The test script also sets `HYPERFRAMES_NO_TELEMETRY=1`.
 
-Git-ignored: `.venv/`, `tools/test-output/`, `references/`.
+Git-ignored: `.venv/`, `tools/test-output/`, `references/`. `.vscode/settings.json` also hides `.venv/` from
+VS Code's explorer, search and file watcher. To free about 900 MB, delete `.venv` and rebuild it later with the
+commands in "Python tools" below (only `npm run align` and the reference tools need it).
 
 ## Before you start (each new terminal)
 
@@ -145,20 +147,23 @@ When YouTube changes and downloads break, update with
 
 ## Voices, music and sound effects
 
-Researched and set up on 2026-12-18 for `003-intro-to-agentforce`. Your own recorded voice is still
-the plan for published videos; AI voices are drafts.
+Researched and set up on 2026-12-18 for `003-intro-to-agentforce`. Since the automation design was
+approved (same day), the ElevenLabs channel voice on the **Starter plan** is the published voice; your
+own recordings still work and are never overwritten.
 
-### Voice: ElevenLabs (chosen)
+### Voice: ElevenLabs (chosen, Starter plan)
 
 1. Sign in at [elevenlabs.io](https://elevenlabs.io) with a **personal** account, then go to
-   Developers → API Keys → Create (Text to Speech + Voices read is enough).
+   Developers → API Keys → Create. Permissions: Text to Speech, Voices (read), User (read, for the
+   quota check) and Models (read).
 2. Put the key in `.env` in the repo root (git-ignored; never paste it in chats or code):
-   `ELEVENLABS_API_KEY=...`
-3. `npm run voice -- --voices` lists the voices you can use. `npm run voice -- <video>` generates MP3
-   drafts. The npm script loads `.env` and uses the corporate proxy by itself
+   `ELEVENLABS_API_KEY=...` (see [.env.example](.env.example)).
+3. `npm run voice -- --voices` lists the voices you can use; `npm run voice -- --bakeoff` renders a
+   Hinglish sample in four candidate voices to `out/voice-bakeoff/`. `npm run voice -- <video>`
+   generates MP3s with word timings. The npm script loads `.env` and uses the corporate proxy by itself
    (`node --use-env-proxy --env-file-if-exists=.env`).
 
-What the free plan allows (tested 2026-12-18):
+What the free plan allowed (tested 2026-12-18, before the Starter upgrade):
 - 10,000 credits/month (about 10 minutes of speech), MP3 output, and the **default voices**
   (Liam, Brian, Eric, Chris, Daniel, George, Sarah, Alice and others).
 - **Library voices** (e.g. the Indian-English *Ishaan* and *Ani*) return "Free users cannot use library
@@ -252,5 +257,6 @@ powershell -ExecutionPolicy Bypass -File tools\test-tools.ps1
 - **HyperFrames' optional extras are not installed:** whisper.cpp, Kokoro TTS, MusicGen and Docker.
   `npx hyperframes doctor` lists them as optional warnings, which is expected. Use the Whisper venv
   above for transcription.
-- **Accounts:** ElevenLabs only (personal account; key in `.env`, approved 2026-12-18). Nothing signs
-  in to HeyGen or any other service.
+- **Accounts:** ElevenLabs (Starter, personal account; key in `.env`, approved 2026-12-18). Approved for
+  later phases: YouTube Data/Analytics API, Pexels, Anthropic (AGENTS.md rule 3). Nothing signs in to
+  HeyGen or any other service.

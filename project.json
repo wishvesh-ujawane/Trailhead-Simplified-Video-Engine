@@ -1,0 +1,41 @@
+{
+  "$schema": "./schema/project.schema.json",
+  "language": "hi-Latn",
+  "voice": {
+    "provider": "elevenlabs",
+    "elevenlabs": {
+      "voiceId": "FmBhnvP58BK0vz65OOj7",
+      "voiceName": "Viraj - Energetic, Clear Narrator",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "seed": 7
+    }
+  },
+  "lexicon": {
+    "SOQL": "sock-el",
+    "SOSL": "soss-el",
+    "LWC": "L W C",
+    "DML": "D M L",
+    "Trigger.new": "Trigger dot new",
+    "Trigger.old": "Trigger dot old",
+    "Trigger.newMap": "Trigger dot new map",
+    "Trigger.oldMap": "Trigger dot old map"
+  },
+  "pace": {
+    "targetWpm": [130, 150],
+    "sentencePauseSeconds": 0.45,
+    "commaPauseSeconds": 0.2,
+    "maxPauseSeconds": 0.7,
+    "maxTempoCorrection": 0.1
+  },
+  "captionPages": {
+    "minWords": 2,
+    "maxWords": 4,
+    "maxChars": 22,
+    "breakOnPauseMs": 250
+  },
+  "budget": {
+    "monthlyUsd": 10,
+    "elevenlabsPlanUsd": 6
+  }
+}

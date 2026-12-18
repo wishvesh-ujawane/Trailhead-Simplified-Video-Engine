@@ -9,6 +9,10 @@ export const GENERATED_DIR = path.join(ROOT, "src", "generated");
 export const GENERATED_META_DIR = path.join(GENERATED_DIR, "meta");
 export const ENTRY_POINT = path.join(ROOT, "src", "index.ts");
 export const SCHEMA_FILE = path.join(ROOT, "schema", "video.schema.json");
+export const PROJECT_FILE = path.join(ROOT, "project.json");
+export const PROJECT_SCHEMA_FILE = path.join(ROOT, "schema", "project.schema.json");
+export const DATA_DIR = path.join(ROOT, "data");
+export const LEDGER_FILE = path.join(DATA_DIR, "ledger.json");
 export const BRAND_OUT_DIR = path.join(ROOT, "out", "brand");
 
 // Order matters: the first match wins when looking up a scene's voiceover.

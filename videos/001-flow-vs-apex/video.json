@@ -1,7 +1,9 @@
 {
   "$schema": "../../schema/video.schema.json",
   "title": "Flow vs Apex in 60 seconds",
+  "language": "en",
   "voice": {
+    "provider": "windows",
     "name": "Microsoft Zira Desktop",
     "rate": 0,
     "lexicon": {}

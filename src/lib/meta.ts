@@ -21,11 +21,23 @@ export type AudioClip = {
   durationInSeconds: number;
 };
 
+// One caption word with its timing inside the scene's voiceover clip (ms from the clip start).
+export type Word = {
+  text: string;
+  startMs: number;
+  endMs: number;
+};
+
+export type WordSource = "elevenlabs" | "whisper";
+
 export type VideoMeta = {
   slug: string;
   audio: Record<string, AudioClip>;
   music: AudioClip | null;
   code: Record<string, HighlightedCode>;
+  // Real word timings per scene (from audio/<scene-id>.align.json); scenes without them use the estimator.
+  words: Record<string, Word[]>;
+  wordSource: Record<string, WordSource>;
 };
 
 export const emptyMeta = (slug: string): VideoMeta => ({
@@ -33,6 +45,8 @@ export const emptyMeta = (slug: string): VideoMeta => ({
   audio: {},
   music: null,
   code: {},
+  words: {},
+  wordSource: {},
 });
 
 export const mediaPath = (slug: string, ...parts: string[]) =>

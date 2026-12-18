@@ -15,7 +15,10 @@ export const buildSfxEvents = (timeline: Timeline): SfxEvent[] =>
     item.scene.sfx.map((sfx): SfxEvent => {
       let offset = Math.round((sfx.atSeconds ?? 0) * timeline.fps);
       if (sfx.cue && item.scene.voiceover && item.voice) {
-        const spoken = cueOffsetFrames(item.scene.voiceover, sfx.cue, item.voice.durationInFrames);
+        const spoken = cueOffsetFrames(item.scene.voiceover, sfx.cue, item.voice.durationInFrames, {
+          words: item.voice.words,
+          fps: timeline.fps,
+        });
         if (spoken !== null) offset = item.voice.startFrame - item.from + spoken;
       }
       return {

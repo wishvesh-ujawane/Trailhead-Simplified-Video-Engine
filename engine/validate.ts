@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { cueOffsetFrames } from "../src/lib/captions.ts";
 import { buildTimeline, TARGET_MAX_SECONDS, TARGET_MIN_SECONDS } from "../src/lib/timing.ts";
+import { readAlignment } from "./alignment-file.ts";
 import { findSceneAudioFiles, listAudioFiles } from "./media.ts";
 import { assetsDir, audioDir } from "./paths.ts";
 import { buildMeta } from "./sync.ts";
@@ -35,12 +36,22 @@ export const validateVideo = async (slug: string): Promise<ValidationReport> => 
   if (!spec) return report;
 
   const sceneIds = new Set(spec.scenes.map((s) => s.id));
+  let estimated = 0;
   for (const scene of spec.scenes) {
     const files = findSceneAudioFiles(slug, scene.id);
     if (files.length > 1) {
       report.errors.push(
         `Scene '${scene.id}' has several audio files (${files.map((f) => path.basename(f)).join(", ")}). Keep one.`,
       );
+    }
+    if (scene.voiceover && files.length === 1) {
+      const { status } = readAlignment(slug, scene.id, files[0], scene.voiceover);
+      if (status === "stale-audio" || status === "stale-text" || status === "invalid") {
+        report.warnings.push(
+          `Scene '${scene.id}': word timings are out of date (${status}); captions use the estimate. Run 'npm run voice' or 'npm run align'.`,
+        );
+      }
+      if (status !== "ok") estimated++;
     }
     if (scene.voiceover) {
       report.voicedScenes++;
@@ -98,6 +109,11 @@ export const validateVideo = async (slug: string): Promise<ValidationReport> => 
   if (report.voicedScenes > report.recordedOrTtsScenes) {
     report.warnings.push(
       `${report.voicedScenes - report.recordedOrTtsScenes} scene(s) have no voiceover audio yet (timing is estimated). Run 'npm run voice -- ${slug}' or add recordings to audio/.`,
+    );
+  }
+  if (estimated > 0) {
+    report.warnings.push(
+      `${estimated} voiced scene(s) have no word timings, so captions and cues are estimated. Run 'npm run align -- ${slug}' (free, local) or regenerate with 'npm run voice'.`,
     );
   }
   if (report.durationInSeconds < TARGET_MIN_SECONDS || report.durationInSeconds > TARGET_MAX_SECONDS) {

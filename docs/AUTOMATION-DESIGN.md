@@ -259,7 +259,7 @@ tools/insights.ps1     NEW   wrapper used by Windows Task Scheduler
     }
   },
   "lexicon": { "SOQL": "so-quel", "LWC": "L W C", "Agentforce": "Agent force", "Apex": "Ay-pex" },
-  "captions": { "minWords": 2, "maxWords": 4, "maxChars": 22, "breakOnPauseMs": 250 },
+  "captionPages": { "minWords": 2, "maxWords": 4, "maxChars": 22, "breakOnPauseMs": 250 },
   "budget": {
     "monthlyUsd": 10,
     "elevenlabsPlanUsd": 6,                    // subscription counted first; the rest is for pay-per-use APIs

@@ -12,7 +12,7 @@ Built with [Remotion](https://www.remotion.dev) 4, React 19, TypeScript and Node
 |---|---|
 | Format | MP4 (H.264 + AAC), 1080 x 1920, 9:16, 30 fps (60 optional) |
 | Extras per video | cover image, `.srt` subtitles, post caption with hashtags |
-| Language | English only |
+| Language | Hinglish in Roman script (`hi-Latn`, channel default in `project.json`) or English (`en`) per video |
 | Branding | Night `#0B111D` · White `#FFFFFF` · Trailhead Blue `#0070D2` · Deep Navy `#00386B` · Pill Green `#1E6B4B` · Mint `#A8E6C4` · Poppins Bold + Inter |
 
 ---
@@ -37,7 +37,7 @@ npm run render -- 001             # renders videos/001-.../out/001-....mp4
 ```powershell
 npm run new -- "SOQL basics"      # 1. creates videos/003-soql-basics/
 #                                   2. edit video.json (VS Code autocompletes it) and script.md
-npm run voice -- 003              # 3. draft voiceover (Windows or ElevenLabs voices), or record your own
+npm run voice -- 003              # 3. voiceover with word timings (ElevenLabs), or record your own (+ npm run align)
 npm run dev                       # 4. preview in Studio; edits to video.json reload live
 npm run validate -- 003           # 5. check content, audio and duration
 npm run render -- 003             # 6. render MP4 + cover + subtitles + post text
@@ -109,36 +109,53 @@ videos/003-soql-basics/
 part title or step label; if the word isn't in the voiceover, reveals are spread evenly). Icons:
 `agent`, `target`, `list`, `bolt`, `shield`, `chat`, `user`, `flow`, `code`.
 
-Every scene has a unique `id` and may have `voiceover` (English narration, also used for the burned-in
+Every scene has a unique `id` and may have `voiceover` (narration in the video's language, also used for the burned-in
 captions), `durationInSeconds` (override), `step` (a `"1 / 3"` progress chip in the header) and `sfx`
-(sound effects, below). Video-level options: `fps`
-(30/60), `captions`, `voice` (below), `music` (`file`, `volume`), `coverAtSeconds`, `publish`. The full
-contract is in [src/schema/video.ts](src/schema/video.ts).
+(sound effects, below). Video-level options: `language` (`hi-Latn` | `en`), `strategy` (topic, pillar, hook
+type for analytics), `fps` (30/60), `captions`, `captionPages`, `pace`, `voice` (below), `music` (`file`, `volume`),
+`coverAtSeconds`, `publish`. The full contract is in [src/schema/video.ts](src/schema/video.ts).
+
+### Channel defaults: `project.json`
+
+[project.json](project.json) holds the defaults every video inherits: `language`, `voice` (the ElevenLabs
+channel voice), `lexicon` (pronunciation fixes such as `"SOQL": "sock-el"`), `pace`, `captionPages` and the
+paid-API `budget`. Anything set in a `video.json` wins; a video whose `voice.elevenlabs` names its own `voiceId`
+keeps its voice settings exactly as written. VS Code autocompletes it from `schema/project.schema.json`.
 
 ### Timing, voice and captions
 
 - A scene lasts as long as its voiceover audio (+ short padding). Without audio, the length is
   estimated at 150 words/minute, so you can preview before recording.
-- `npm run voice` makes **draft** voiceovers. Your own recordings (`audio/<scene-id>.wav|mp3|m4a`)
-  always take priority and are never overwritten.
-  - Default `"provider": "windows"`: the voices built into Windows (`name`, `rate`), fully offline.
-  - `"provider": "elevenlabs"`: expressive cloud voices. Needs `ELEVENLABS_API_KEY` in `.env`
-    ([SETUP.md](SETUP.md)); `npm run voice -- --voices` lists the voice IDs on your account.
+- `npm run voice` makes the voiceovers. Your own recordings (`audio/<scene-id>.wav|mp3|m4a`)
+  always take priority and are never overwritten. `--dry-run` lists what would be generated and the
+  characters it costs.
+  - `"provider": "elevenlabs"` (the channel default): needs `ELEVENLABS_API_KEY` in `.env`
+    ([SETUP.md](SETUP.md), [.env.example](.env.example)); `npm run voice -- --voices` lists the voice IDs on
+    your account, `npm run voice -- --bakeoff` renders the same Hinglish paragraph in several voices to
+    `out/voice-bakeoff/`.
 
     ```json
     "voice": {
       "provider": "elevenlabs",
-      "elevenlabs": { "voiceId": "TX3LPaxmHKxFdv7VOQHJ", "voiceName": "Liam", "model": "eleven_v4", "stability": 0.5, "seed": 7 }
+      "elevenlabs": { "voiceId": "FmBhnvP58BK0vz65OOj7", "voiceName": "Viraj", "model": "eleven_v4", "stability": 0.5, "seed": 7 }
     }
     ```
 
     `model`: `eleven_v4` (most expressive), `eleven_v3` (expressive) or `eleven_multilingual_v2`
-    (steady; also uses `style` and `speed`). Lower `stability` = more emotion. With v3/v4 you can direct
-    the delivery with audio tags in the voiceover, e.g. `"[excited] Try it free!"`. Tags are never
-    shown in captions. `lexicon` fixes pronunciation for both providers. `maxPauseSeconds` (e.g. `0.15`,
-    STYLE.md) shortens every pause in generated drafts; your own recordings are never touched.
-- Captions are generated from the voiceover **text**, so they are always spelled correctly; word
-  timing is spread across each scene's audio.
+    (steady; also uses `style` and `speed`). `languageCode` (e.g. `"hi"`) enforces a language. Lower
+    `stability` = more emotion. With v3/v4 you can direct the delivery with audio tags in the voiceover,
+    e.g. `"[excited] Try it free!"`. Tags are never shown in captions. `lexicon` fixes pronunciation for
+    both providers; captions still show the original spelling.
+  - Each ElevenLabs clip comes with **word timings** (`audio/<scene-id>.align.json`) and is shaped to
+    `pace`: 130-150 wpm, about 0.45 s after each sentence, at least 0.2 s after commas, no pause over 0.7 s,
+    and at most ±10% tempo. The audio and the word timings get the same edits, so they stay in sync.
+  - `"provider": "windows"`: the voices built into Windows (`name`, `rate`), fully offline, no word
+    timings. `maxPauseSeconds` (legacy) shortens every pause in generated clips.
+- Captions are generated from the voiceover **text**, so they are always spelled correctly. Pages hold
+  2-4 words and the spoken word sits in a mint box (karaoke). With word timings (ElevenLabs, or
+  `npm run align` for recordings, using local Whisper) captions, scene cues and sound effects land
+  exactly on the spoken word; without them, timing is estimated across the clip. `npm run validate`
+  tells you which scenes are estimated or out of date.
 - `npm run validate` warns when a video is outside the 30-60 second target.
 
 ### Music, sound effects and loudness
@@ -157,7 +174,9 @@ contract is in [src/schema/video.ts](src/schema/video.ts).
 | `npm run new -- "Title"` | Create a new numbered video folder |
 | `npm run list` | Duration, voiceover coverage and render status of every video |
 | `npm run validate [-- <video>]` | Check content, assets, audio and duration |
-| `npm run voice -- <video>` / `-- --all` | Generate draft voiceovers, Windows or ElevenLabs (`--force`, `--voices` to list voices) |
+| `npm run voice -- <video>` / `-- --all` | Voiceovers with word timings and pace shaping (ElevenLabs) or Windows drafts (`--force`, `--dry-run`, `--voices`, `--bakeoff`) |
+| `npm run align -- <video>` / `-- --all` | Word timings for recordings and older drafts with local Whisper (`--force`, `--model`) |
+| `npm run spend` | Paid API usage this month vs the budget in `project.json` |
 | `npm run dev` | Open Remotion Studio |
 | `npm run render -- <video>` | Render one video (`--force`, `--concurrency N`) |
 | `npm run render:all` | Render every video; unchanged videos are skipped |
@@ -170,10 +189,10 @@ contract is in [src/schema/video.ts](src/schema/video.ts).
 ## Project structure
 
 ```
-engine/      Node CLI: new, list, validate, voice, render, sync, brand
+engine/      Node CLI: new, list, validate, voice, align, render, spend, sync, brand
 src/
-  schema/      video.json contract (zod)
-  lib/         timeline, captions and shared types
+  schema/      video.json and project.json contracts (zod)
+  lib/         timeline, captions, word alignment and shared types
   brand/       colours, fonts, safe zones, logo path
   components/  animated text, code block, captions, header, progress bar
   scenes/      one component per scene type
@@ -183,7 +202,10 @@ videos/      one folder per video
 schema/      generated JSON Schema for editor autocomplete
 tests/       unit tests
 docs/        channel playbook: strategy, content rules, idea bank, original scripts,
-             WORKFLOW.md (start-to-finish workflow, decision log, open items)
+             WORKFLOW.md (start-to-finish workflow, decision log, open items),
+             AUTOMATION-DESIGN.md (the approved automation plan, phase by phase)
+project.json channel defaults (language, voice, lexicon, pace, caption pages, budget)
+data/        local state: ledger.json = paid API usage (git-ignored)
 ```
 
 ## Branding and logo
@@ -205,7 +227,7 @@ crops avatars to a circle), then run `npm run brand` and re-render the videos.
 
 ## Contributing and AI agents
 
-Read [AGENTS.md](AGENTS.md) first. It covers the English-only rule, the one-folder-per-video
+Read [AGENTS.md](AGENTS.md) first. It covers the language setting, the one-folder-per-video
 rule, corporate-PC safety rules, the proxy setting and the git workflow.
 
 ## Licences
@@ -217,4 +239,4 @@ rule, corporate-PC safety rules, the proxy setting and the git workflow.
 - Background music must be royalty-free and cleared for YouTube and Instagram. Record each track and
   sound effect (source, licence) in the video's `script.md` / `audio/sfx/SOURCES.txt`.
 - ElevenLabs: the free plan is for non-commercial use only. Publishing a video with an ElevenLabs voice
-  needs a paid plan (Starter or higher); a draft that you replace with your own recording does not.
+  needs a paid plan; the channel is on **Starter** (bought 2026-12-18), which includes commercial use.

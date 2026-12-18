@@ -4,9 +4,11 @@ How Trailhead Simplified videos are paced, captioned, coloured, animated, scored
 is based on three reference Shorts, measured frame by frame, then **translated into our brand**.
 Use it as a style guide, not a template: copy the principles, never their look.
 
-**Fixed for every video:** your face on camera, your own recorded voice, and the Trailhead Simplified
-brand. That means the colours and fonts in [src/brand/brand.ts](src/brand/brand.ts), the safe zones,
-English only, and the rules in [AGENTS.md](AGENTS.md) and [docs/CONTENT-RULES.md](docs/CONTENT-RULES.md).
+**Fixed for every video:** the Trailhead Simplified brand (the colours and fonts in
+[src/brand/brand.ts](src/brand/brand.ts)), the safe zones, the channel language (Hinglish in Roman script by
+default, see `project.json`), and the rules in [AGENTS.md](AGENTS.md) and [docs/CONTENT-RULES.md](docs/CONTENT-RULES.md).
+The channel is faceless for now, and the published voice is the ElevenLabs channel voice (decision log in
+[docs/WORKFLOW.md](docs/WORKFLOW.md)); the face rules below apply once you appear on camera.
 
 ## References
 
@@ -67,7 +69,7 @@ holds, and our picture is much darker and flatter.
 | New visual element | every **1-1.5 s**: a cut, card, highlight, counter tick or zoom |
 | Static frame | never more than **2 s**, except a payoff hold of up to 2.5 s |
 | Median shot | **1.5-2.5 s** overall; 0.3-0.8 s cuts allowed in the hook; one 4-8 s shot is fine if something animates inside it |
-| Pauses | record with pauses (CONTENT-RULES: 130-150 wpm), then **trim every pause over 0.3 s down to about 0.15 s** in the edit, so the final pace is about **165-185 wpm**. The engine's 0.3 s voice delay and scene tail (`src/lib/timing.ts`) add a gap at every scene change, so keep those short too |
+| Pauses | **130-150 wpm with a pause after every sentence** (CONTENT-RULES; owner decision 2026-12-18). `npm run voice` shapes ElevenLabs clips from their word timings (`pace` in `project.json`): about 0.45 s after `. ? !`, at least 0.2 s after `, ; :`, every other pause trimmed to 0.7 s at most, and up to ±10% tempo to reach the band. The engine's 0.3 s voice delay and scene tail (`src/lib/timing.ts`) add a gap at every scene change, so keep those short too. (The earlier "trim to 0.15 s, 165-185 wpm" rule is retired; 004 still uses it via `voice.maxPauseSeconds`) |
 | Speed-up | never time-stretch your voice beyond **1.1x**; clarity for learners comes first (R3's 256 wpm is too fast for us) |
 | Length | 30-60 s (what `npm run validate` checks today) |
 
@@ -91,8 +93,9 @@ same style for the whole video.
 **Our version (brand captions)**
 
 - **Font:** Poppins Bold (`FONTS.heading`), **56 px** (house minimum 44 px), white (`COLORS.white`).
-- **Pages:** 1-3 words and at most about 18 characters per page. Never split code tokens such as
-  `Trigger.new`, `@AuraEnabled` or `List<Account>`.
+- **Pages:** **2-4 words** and at most about 22 characters per page (`captionPages` in `project.json`;
+  owner decision 2026-12-18). A page also ends at a sentence end, at a clause end or a pause of 250 ms
+  or more. Never split code tokens such as `Trigger.new`, `@AuraEnabled` or `List<Account>`.
 - **Active word:** **night text (`COLORS.night`) on a mint (`COLORS.mint`) rounded box**, radius about
   10 px, padding about 4 x 12 px. The box jumps from word to word. This is our signature: R2's
   inverted box idea, in our colours.
@@ -109,9 +112,9 @@ same style for the whole video.
   R1, drawn in our colours.
 - Captions are always burned in (CONTENT-RULES), and there is one caption style per video.
 
-> The engine's current [Captions.tsx](src/components/Captions.tsx) draws a night panel with the active
-> word in mint *text*, at 50 px. Moving it to the mint *box* style is a small, separate change. Ask
-> for it when you want it.
+> [Captions.tsx](src/components/Captions.tsx) implements this: Poppins Bold 56 px on a night panel,
+> the spoken word in the mint box, timed from the voiceover's word timings (`audio/<scene-id>.align.json`)
+> when they exist, otherwise estimated.
 
 ---
 
@@ -310,11 +313,11 @@ comment (e.g. "Comment FLOW for part 2"). Hold the CTA for 1.5-2.5 s.
 ## Per-video checklist
 
 1. [ ] First word at 0.00 s is the hook; topic visible at frame 0; proof by 1.5 s; payoff by 3 s
-2. [ ] Pauses trimmed to ≤ 0.3 s; final pace about 165-185 wpm; voice not sped up beyond 1.1x
+2. [ ] Sentence pauses about 0.45 s, no pause over 0.7 s; pace 130-150 wpm (`npm run voice` prints it); voice not sped up beyond 1.1x
 3. [ ] A new element every 1-1.5 s; no static frame over 2 s (2.5 s for a payoff)
 4. [ ] Hard cuts on beats; at most two designed transitions
 5. [ ] Face on screen for at least half the runtime; no face-free stretch over about 8 s
-6. [ ] Captions: Poppins Bold 56 px, 1-3 words, mint active-word box, bottom edge ≥ 400 px from the bottom, code tokens unbroken
+6. [ ] Captions: Poppins Bold 56 px, 2-4 words, mint active-word box, bottom edge ≥ 400 px from the bottom, code tokens unbroken
 7. [ ] Only brand tokens; one accent per moment; at most one red "wrong" beat (`danger` token)
 8. [ ] Music 18-22 dB under the voice, royalty-free, logged in `script.md`; sparse sound effects
 9. [ ] Master at -14 LUFS, true peak ≤ -1 dBTP

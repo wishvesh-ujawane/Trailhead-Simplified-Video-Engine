@@ -7,6 +7,76 @@ const kebab = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 const text = (max: number) => z.string().trim().min(1).max(max);
 
+// "hi-Latn" = Hinglish written in Roman script (the channel default, see project.json).
+export const LANGUAGES = ["en", "hi-Latn"] as const;
+export const PILLARS = ["admin", "dev", "async-integration", "real-project", "agentforce"] as const;
+export const HOOK_TYPES = ["question", "myth", "number", "statement", "story"] as const;
+
+const DEVANAGARI = /[\u0900-\u097F]/;
+
+// Narration pacing applied to generated voiceovers that have word timings (CONTENT-RULES: 130-150 wpm).
+export const paceSchema = z.object({
+  targetWpm: z
+    .tuple([z.number().int().min(80).max(250), z.number().int().min(80).max(250)])
+    .default([130, 150])
+    .describe("Words-per-minute band for each scene's voiceover."),
+  sentencePauseSeconds: z.number().min(0).max(2).default(0.45).describe("Pause after . ? ! (inserted or trimmed)."),
+  commaPauseSeconds: z.number().min(0).max(2).default(0.2).describe("Minimum pause after , ; :"),
+  maxPauseSeconds: z.number().min(0.05).max(3).default(0.7).describe("Any other pause is trimmed to this."),
+  maxTempoCorrection: z
+    .number()
+    .min(0)
+    .max(0.1)
+    .default(0.1)
+    .describe("Largest automatic speed change to reach the wpm band (0.1 = 10%; STYLE.md: never beyond 1.1x)."),
+});
+
+export const captionPagesSchema = z.object({
+  minWords: z.number().int().min(1).max(6).default(2),
+  maxWords: z.number().int().min(1).max(8).default(4),
+  maxChars: z.number().int().min(8).max(40).default(22).describe("Longest page, in characters."),
+  breakOnPauseMs: z.number().int().min(50).max(2000).default(250).describe("Start a new page after a pause this long."),
+});
+
+const elevenLabsSchema = z.object({
+  voiceId: z.string().min(1).describe("Voice ID; list them with `npm run voice -- --voices`."),
+  voiceName: z.string().optional().describe("Human-readable name (documentation only)."),
+  model: z
+    .string()
+    .default("eleven_v3")
+    .describe("eleven_v4 (most expressive, text-to-dialogue endpoint), eleven_v3 (audio tags), eleven_multilingual_v2 (steady)."),
+  languageCode: z
+    .string()
+    .regex(/^[a-z]{2}$/, "ISO 639-1 code, e.g. 'hi' or 'en'.")
+    .optional()
+    .describe("Sent as language_code to enforce a language (e.g. 'hi' for Hinglish). Omit to let the model decide."),
+  stability: z.number().min(0).max(1).default(0.5).describe("Lower = more expressive."),
+  similarityBoost: z.number().min(0).max(1).default(0.75),
+  style: z.number().min(0).max(1).default(0).describe("Style exaggeration (v2 models only)."),
+  speed: z.number().min(0.7).max(1.2).default(1).describe("Speech speed (v2 models only)."),
+  seed: z.number().int().min(0).max(4294967295).optional().describe("Best-effort repeatable takes."),
+});
+
+export const voiceSchema = z.object({
+  provider: z
+    .enum(["windows", "elevenlabs"])
+    .default("windows")
+    .describe("'windows' = offline System.Speech voices; 'elevenlabs' = cloud voices (ELEVENLABS_API_KEY in .env)."),
+  name: z.string().default("Microsoft Zira Desktop").describe("Windows voice name."),
+  rate: z.number().int().min(-10).max(10).default(0).describe("Windows voice rate."),
+  lexicon: z
+    .record(z.string(), z.string())
+    .default({})
+    .describe("TTS-only pronunciation fixes, e.g. { \"SOQL\": \"so-quel\" }. Merged over project.json's lexicon."),
+  maxPauseSeconds: z
+    .number()
+    .min(0.05)
+    .max(2)
+    .optional()
+    .describe("Legacy: shorten every pause in generated drafts to this length. With word timings, use 'pace' instead."),
+  elevenlabs: elevenLabsSchema.optional(),
+});
+
 const sfxCue = z.object({
   file: z
     .string()
@@ -34,7 +104,7 @@ const sceneBase = {
   voiceover: text(600)
     .optional()
     .describe(
-      "English narration. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
+      "Narration in the video's language. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
     ),
   durationInSeconds: z
     .number()
@@ -333,51 +403,30 @@ export const videoSchema = z
     $schema: z.string().optional(),
     title: text(100),
     language: z
-      .literal("en")
+      .enum(LANGUAGES)
       .default("en")
-      .describe("Videos are produced in English only."),
+      .describe("'hi-Latn' = Hinglish in Roman script, 'en' = English. Default comes from project.json."),
+    format: z.enum(["short"]).default("short").describe("'short' = 1080x1920 Shorts/Reels (long-form comes later)."),
+    strategy: z
+      .object({
+        topic: text(100).optional(),
+        pillar: z.enum(PILLARS).optional(),
+        hookType: z.enum(HOOK_TYPES).optional(),
+        idea: text(160).optional().describe("Where the idea came from, e.g. an IDEA-BANK.md line."),
+      })
+      .optional()
+      .describe("Attributes used by analytics and the learning playbook."),
     fps: z.union([z.literal(30), z.literal(60)]).default(30),
     captions: z.boolean().default(true),
-    voice: z
-      .object({
-        provider: z
-          .enum(["windows", "elevenlabs"])
-          .default("windows")
-          .describe("'windows' = offline System.Speech voices; 'elevenlabs' = cloud voices (ELEVENLABS_API_KEY in .env)."),
-        name: z.string().default("Microsoft Zira Desktop").describe("Windows voice name."),
-        rate: z.number().int().min(-10).max(10).default(0).describe("Windows voice rate."),
-        lexicon: z
-          .record(z.string(), z.string())
-          .default({})
-          .describe("TTS-only pronunciation fixes, e.g. { \"SOQL\": \"sock-el\" }."),
-        maxPauseSeconds: z
-          .number()
-          .min(0.05)
-          .max(2)
-          .optional()
-          .describe("Shorten every pause in generated drafts to this length (STYLE.md: 0.15). Recordings are never touched."),
-        elevenlabs: z
-          .object({
-            voiceId: z.string().min(1).describe("Voice ID; list them with `npm run voice -- --voices`."),
-            voiceName: z.string().optional().describe("Human-readable name (documentation only)."),
-            model: z
-              .string()
-              .default("eleven_v3")
-              .describe("eleven_v3 (expressive, audio tags), eleven_v4 (text-to-dialogue endpoint), eleven_multilingual_v2 (steady)."),
-            stability: z.number().min(0).max(1).default(0.5).describe("Lower = more expressive."),
-            similarityBoost: z.number().min(0).max(1).default(0.75),
-            style: z.number().min(0).max(1).default(0).describe("Style exaggeration (v2 models only)."),
-            speed: z.number().min(0.7).max(1.2).default(1).describe("Speech speed (v2 models only)."),
-            seed: z.number().int().min(0).max(4294967295).optional().describe("Best-effort repeatable takes."),
-          })
-          .optional(),
-      })
+    captionPages: captionPagesSchema.prefault({}).describe("How burned-in captions are split into pages."),
+    pace: paceSchema.prefault({}).describe("Pause and speed shaping for generated voiceovers with word timings."),
+    voice: voiceSchema
       .prefault({})
       .refine((v) => v.provider !== "elevenlabs" || v.elevenlabs !== undefined, {
         message: "voice.provider 'elevenlabs' needs voice.elevenlabs.voiceId.",
         path: ["elevenlabs"],
       })
-      .describe("Draft voiceover settings for `npm run voice`."),
+      .describe("Voiceover settings for `npm run voice` (merged over project.json)."),
     music: z
       .object({
         file: z.string().min(1).describe("File name inside videos/<slug>/audio/"),
@@ -398,8 +447,21 @@ export const videoSchema = z
     scenes: z.array(sceneSchema).min(1).max(20),
   })
   .superRefine((video, ctx) => {
+    if (video.pace.targetWpm[0] > video.pace.targetWpm[1]) {
+      ctx.addIssue({ code: "custom", path: ["pace", "targetWpm"], message: "Lower bound must not exceed the upper bound." });
+    }
+    if (video.captionPages.minWords > video.captionPages.maxWords) {
+      ctx.addIssue({ code: "custom", path: ["captionPages", "minWords"], message: "minWords must not exceed maxWords." });
+    }
     const seen = new Set<string>();
     video.scenes.forEach((scene, i) => {
+      if (DEVANAGARI.test(JSON.stringify(scene))) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["scenes", i],
+          message: "Devanagari script found. Write Hinglish in Roman script (language 'hi-Latn').",
+        });
+      }
       if (seen.has(scene.id)) {
         ctx.addIssue({
           code: "custom",
@@ -436,3 +498,6 @@ export type Scene = VideoSpec["scenes"][number];
 export type SceneType = Scene["type"];
 export type CodeLanguage = (typeof CODE_LANGUAGES)[number];
 export type IconName = (typeof ICONS)[number];
+export type Language = (typeof LANGUAGES)[number];
+export type Pace = z.output<typeof paceSchema>;
+export type CaptionPageRules = z.output<typeof captionPagesSchema>;

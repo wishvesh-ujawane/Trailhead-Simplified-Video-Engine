@@ -37,8 +37,8 @@ export const ShortVideo: React.FC<ShortVideoProps> = ({ slug, spec, meta }) => {
   const frame = useCurrentFrame();
   const timeline = useMemo(() => buildTimeline(spec, meta), [spec, meta]);
   const pages = useMemo(
-    () => (spec.captions ? buildCaptionPages(timeline) : []),
-    [spec.captions, timeline],
+    () => (spec.captions ? buildCaptionPages(timeline, spec.captionPages) : []),
+    [spec.captions, spec.captionPages, timeline],
   );
   const sfx = useMemo(() => buildSfxEvents(timeline), [timeline]);
 
@@ -67,7 +67,7 @@ export const ShortVideo: React.FC<ShortVideoProps> = ({ slug, spec, meta }) => {
           durationInFrames={item.durationInFrames}
           premountFor={timeline.fps}
         >
-          <SceneRenderer item={item} slug={slug} meta={meta} />
+          <SceneRenderer item={item} slug={slug} meta={meta} fps={timeline.fps} />
         </Sequence>
       ))}
       {timeline.scenes.map((item) =>

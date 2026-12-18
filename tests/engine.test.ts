@@ -139,7 +139,8 @@ describe("captions", () => {
     expect(caps[3].pageBreakAfter).toBe(true);
 
     const pages = buildCaptionPages(t);
-    expect(pages.some((p) => p.text.includes("here.") && p.text.includes("Second"))).toBe(false);
+    const pageText = (p: (typeof pages)[number]) => p.tokens.map((tok) => tok.text).join(" ");
+    expect(pages.some((p) => pageText(p).includes("here.") && pageText(p).includes("Second"))).toBe(false);
   });
 
   it("finds when a cue word is spoken, matching caption word timing", () => {

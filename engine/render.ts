@@ -139,7 +139,7 @@ export const renderVideos = async (slugs: string[], { force = false, concurrency
     });
 
     const timeline = buildTimeline(spec, await buildMeta(video));
-    const srt = serializeSrt({ lines: captionPagesToSrtLines(buildCaptionPages(timeline)) });
+    const srt = serializeSrt({ lines: captionPagesToSrtLines(buildCaptionPages(timeline, spec.captionPages)) });
     writeFileSync(path.join(out, `${slug}.srt`), srt);
 
     const hashtags = spec.publish?.hashtags.map((h) => (h.startsWith("#") ? h : `#${h}`)).join(" ") ?? "";

@@ -1,7 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { formatIssues } from "../src/lib/format-issues.ts";
-import { videoSchema, type VideoSpec } from "../src/schema/video.ts";
+import { parseVideo } from "../src/schema/project.ts";
+import type { VideoSpec } from "../src/schema/video.ts";
 import { VIDEOS_DIR, videoDir, videoFile } from "./paths.ts";
+import { loadProject } from "./project.ts";
 
 export const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -39,7 +41,7 @@ export const loadVideo = (slug: string): LoadedVideo => {
   } catch (e) {
     return { ...base, raw: null, spec: null, errors: [`video.json is not valid JSON: ${(e as Error).message}`] };
   }
-  const parsed = videoSchema.safeParse(raw);
+  const parsed = parseVideo(raw, loadProject());
   return parsed.success
     ? { ...base, raw, spec: parsed.data, errors: [] }
     : { ...base, raw, spec: null, errors: formatIssues(parsed.error) };

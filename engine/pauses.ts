@@ -3,6 +3,7 @@
 import { mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import type { TimeEdit } from "../src/lib/alignment.ts";
 import { ffmpeg } from "./master.ts";
 
 const SAMPLE_RATE = 48000;
@@ -113,6 +114,69 @@ export const tightenPauses = async (file: string, maxPause: number) => {
     await ffmpeg(["-hide_banner", "-y", "-i", trimmed, encoded]);
     renameSync(encoded, file);
     return { before: samples.length / SAMPLE_RATE, after: total / SAMPLE_RATE };
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+};
+
+const FADE_SECONDS = 0.005;
+
+const fade = (samples: Float32Array, from: number, length: number, fadeIn: boolean) => {
+  for (let i = 0; i < length; i++) {
+    const k = from + i;
+    if (k < 0 || k >= samples.length) continue;
+    const gain = fadeIn ? i / length : 1 - i / length;
+    samples[k] *= gain;
+  }
+};
+
+// Applies pause edits (see src/lib/alignment.ts TimeEdit) to samples. Inserted pauses are digital
+// silence; cut points get a short fade so they never click.
+export const applyTimeEdits = (samples: Float32Array, sampleRate: number, edits: readonly TimeEdit[]): Float32Array => {
+  const at = (ms: number) => Math.min(samples.length, Math.max(0, Math.round((ms * sampleRate) / 1000)));
+  const fadeLength = Math.max(1, Math.round(FADE_SECONDS * sampleRate));
+  const total = edits.reduce((n, e) => n + Math.round((e.deltaMs * sampleRate) / 1000), samples.length);
+  const out = new Float32Array(Math.max(0, total));
+  let cursor = 0;
+  let offset = 0;
+  const copy = (end: number) => {
+    const part = samples.subarray(cursor, Math.max(cursor, end));
+    out.set(part.subarray(0, Math.max(0, Math.min(part.length, out.length - offset))), offset);
+    offset += part.length;
+    cursor = Math.max(cursor, end);
+  };
+  for (const edit of [...edits].sort((a, b) => a.atMs - b.atMs)) {
+    copy(at(edit.atMs));
+    const n = Math.round((Math.abs(edit.deltaMs) * sampleRate) / 1000);
+    fade(out, offset - fadeLength, fadeLength, false);
+    if (edit.deltaMs > 0) {
+      offset += n; // zeros
+    } else {
+      cursor = Math.min(samples.length, cursor + n);
+    }
+    const before = offset;
+    copy(Math.min(samples.length, cursor + fadeLength));
+    fade(out, before, offset - before, true);
+  }
+  copy(samples.length);
+  return out.subarray(0, Math.min(out.length, offset));
+};
+
+// Re-times a generated voiceover in place: optional tempo change, then the pause edits.
+export const shapeVoice = async (file: string, tempo: number, edits: readonly TimeEdit[]) => {
+  const tmp = mkdtempSync(path.join(os.tmpdir(), "ts-shape-"));
+  try {
+    const decoded = path.join(tmp, "in.wav");
+    const tempoFilter = Math.abs(tempo - 1) > 0.0005 ? ["-af", `atempo=${tempo}`] : [];
+    await ffmpeg(["-hide_banner", "-y", "-i", file, ...tempoFilter, "-ac", "1", "-ar", String(SAMPLE_RATE), "-c:a", "pcm_s16le", decoded]);
+    const shaped = applyTimeEdits(readWav(readFileSync(decoded)), SAMPLE_RATE, edits);
+    const wav = path.join(tmp, "out.wav");
+    writeFileSync(wav, writeWav(shaped, SAMPLE_RATE));
+    const encoded = path.join(tmp, `out${path.extname(file)}`);
+    const quality = path.extname(file).toLowerCase() === ".mp3" ? ["-q:a", "2"] : [];
+    await ffmpeg(["-hide_banner", "-y", "-i", wav, ...quality, encoded]);
+    renameSync(encoded, file);
+    return { durationMs: Math.round((shaped.length / SAMPLE_RATE) * 1000) };
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }

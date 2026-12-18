@@ -1,6 +1,7 @@
 {
   "$schema": "../../schema/video.schema.json",
   "title": "Salesforce badges won't get you hired. This will.",
+  "language": "en",
   "voice": {
     "provider": "elevenlabs",
     "maxPauseSeconds": 0.15,

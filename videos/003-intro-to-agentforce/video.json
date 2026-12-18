@@ -1,6 +1,7 @@
 {
   "$schema": "../../schema/video.schema.json",
   "title": "Intro to Agentforce",
+  "language": "en",
   "voice": {
     "provider": "elevenlabs",
     "name": "Microsoft Zira Desktop",

@@ -12,9 +12,57 @@
     },
     "language": {
       "default": "en",
-      "description": "Videos are produced in English only.",
+      "description": "'hi-Latn' = Hinglish in Roman script, 'en' = English. Default comes from project.json.",
       "type": "string",
-      "const": "en"
+      "enum": [
+        "en",
+        "hi-Latn"
+      ]
+    },
+    "format": {
+      "default": "short",
+      "description": "'short' = 1080x1920 Shorts/Reels (long-form comes later).",
+      "type": "string",
+      "enum": [
+        "short"
+      ]
+    },
+    "strategy": {
+      "description": "Attributes used by analytics and the learning playbook.",
+      "type": "object",
+      "properties": {
+        "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "pillar": {
+          "type": "string",
+          "enum": [
+            "admin",
+            "dev",
+            "async-integration",
+            "real-project",
+            "agentforce"
+          ]
+        },
+        "hookType": {
+          "type": "string",
+          "enum": [
+            "question",
+            "myth",
+            "number",
+            "statement",
+            "story"
+          ]
+        },
+        "idea": {
+          "description": "Where the idea came from, e.g. an IDEA-BANK.md line.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        }
+      }
     },
     "fps": {
       "default": 30,
@@ -33,8 +81,99 @@
       "default": true,
       "type": "boolean"
     },
+    "captionPages": {
+      "description": "How burned-in captions are split into pages.",
+      "default": {},
+      "type": "object",
+      "properties": {
+        "minWords": {
+          "default": 2,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "maxWords": {
+          "default": 4,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "maxChars": {
+          "default": 22,
+          "description": "Longest page, in characters.",
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 40
+        },
+        "breakOnPauseMs": {
+          "default": 250,
+          "description": "Start a new page after a pause this long.",
+          "type": "integer",
+          "minimum": 50,
+          "maximum": 2000
+        }
+      }
+    },
+    "pace": {
+      "description": "Pause and speed shaping for generated voiceovers with word timings.",
+      "default": {},
+      "type": "object",
+      "properties": {
+        "targetWpm": {
+          "default": [
+            130,
+            150
+          ],
+          "description": "Words-per-minute band for each scene's voiceover.",
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 80,
+              "maximum": 250
+            },
+            {
+              "type": "integer",
+              "minimum": 80,
+              "maximum": 250
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "sentencePauseSeconds": {
+          "default": 0.45,
+          "description": "Pause after . ? ! (inserted or trimmed).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "commaPauseSeconds": {
+          "default": 0.2,
+          "description": "Minimum pause after , ; :",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "maxPauseSeconds": {
+          "default": 0.7,
+          "description": "Any other pause is trimmed to this.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 3
+        },
+        "maxTempoCorrection": {
+          "default": 0.1,
+          "description": "Largest automatic speed change to reach the wpm band (0.1 = 10%; STYLE.md: never beyond 1.1x).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.1
+        }
+      }
+    },
     "voice": {
-      "description": "Draft voiceover settings for `npm run voice`.",
+      "description": "Voiceover settings for `npm run voice` (merged over project.json).",
       "default": {},
       "type": "object",
       "properties": {
@@ -61,7 +200,7 @@
         },
         "lexicon": {
           "default": {},
-          "description": "TTS-only pronunciation fixes, e.g. { \"SOQL\": \"sock-el\" }.",
+          "description": "TTS-only pronunciation fixes, e.g. { \"SOQL\": \"so-quel\" }. Merged over project.json's lexicon.",
           "type": "object",
           "propertyNames": {
             "type": "string"
@@ -71,7 +210,7 @@
           }
         },
         "maxPauseSeconds": {
-          "description": "Shorten every pause in generated drafts to this length (STYLE.md: 0.15). Recordings are never touched.",
+          "description": "Legacy: shorten every pause in generated drafts to this length. With word timings, use 'pace' instead.",
           "type": "number",
           "minimum": 0.05,
           "maximum": 2
@@ -90,8 +229,13 @@
             },
             "model": {
               "default": "eleven_v3",
-              "description": "eleven_v3 (expressive, audio tags), eleven_v4 (text-to-dialogue endpoint), eleven_multilingual_v2 (steady).",
+              "description": "eleven_v4 (most expressive, text-to-dialogue endpoint), eleven_v3 (audio tags), eleven_multilingual_v2 (steady).",
               "type": "string"
+            },
+            "languageCode": {
+              "description": "Sent as language_code to enforce a language (e.g. 'hi' for Hinglish). Omit to let the model decide.",
+              "type": "string",
+              "pattern": "^[a-z]{2}$"
             },
             "stability": {
               "default": 0.5,
@@ -193,7 +337,7 @@
                 "description": "Unique per video. Voiceover file: audio/<id>.wav|mp3|m4a"
               },
               "voiceover": {
-                "description": "English narration. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
+                "description": "Narration in the video's language. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 600
@@ -315,7 +459,7 @@
                 "description": "Unique per video. Voiceover file: audio/<id>.wav|mp3|m4a"
               },
               "voiceover": {
-                "description": "English narration. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
+                "description": "Narration in the video's language. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 600
@@ -401,7 +545,7 @@
                 "description": "Unique per video. Voiceover file: audio/<id>.wav|mp3|m4a"
               },
               "voiceover": {
-                "description": "English narration. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
+                "description": "Narration in the video's language. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 600
@@ -492,7 +636,7 @@
                 "description": "Unique per video. Voiceover file: audio/<id>.wav|mp3|m4a"
               },
               "voiceover": {
-                "description": "English narration. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
+                "description": "Narration in the video's language. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 600
@@ -622,7 +766,7 @@
                 "description": "Unique per video. Voiceover file: audio/<id>.wav|mp3|m4a"
               },
               "voiceover": {
-                "description": "English narration. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
+                "description": "Narration in the video's language. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 600
@@ -739,7 +883,7 @@
                 "description": "Unique per video. Voiceover file: audio/<id>.wav|mp3|m4a"
               },
               "voiceover": {
-                "description": "English narration. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
+                "description": "Narration in the video's language. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 600
@@ -839,7 +983,7 @@
                 "description": "Unique per video. Voiceover file: audio/<id>.wav|mp3|m4a"
               },
               "voiceover": {
-                "description": "English narration. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
+                "description": "Narration in the video's language. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 600
@@ -933,7 +1077,7 @@
                 "description": "Unique per video. Voiceover file: audio/<id>.wav|mp3|m4a"
               },
               "voiceover": {
-                "description": "English narration. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
+                "description": "Narration in the video's language. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 600
@@ -1075,7 +1219,7 @@
                 "description": "Unique per video. Voiceover file: audio/<id>.wav|mp3|m4a"
               },
               "voiceover": {
-                "description": "English narration. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
+                "description": "Narration in the video's language. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 600
@@ -1199,7 +1343,7 @@
                 "description": "Unique per video. Voiceover file: audio/<id>.wav|mp3|m4a"
               },
               "voiceover": {
-                "description": "English narration. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
+                "description": "Narration in the video's language. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 600
@@ -1333,7 +1477,7 @@
                 "description": "Unique per video. Voiceover file: audio/<id>.wav|mp3|m4a"
               },
               "voiceover": {
-                "description": "English narration. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
+                "description": "Narration in the video's language. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 600
@@ -1481,7 +1625,7 @@
                 "description": "Unique per video. Voiceover file: audio/<id>.wav|mp3|m4a"
               },
               "voiceover": {
-                "description": "English narration. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
+                "description": "Narration in the video's language. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 600
@@ -1631,7 +1775,7 @@
                 "description": "Unique per video. Voiceover file: audio/<id>.wav|mp3|m4a"
               },
               "voiceover": {
-                "description": "English narration. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
+                "description": "Narration in the video's language. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 600
@@ -1817,7 +1961,7 @@
                 "description": "Unique per video. Voiceover file: audio/<id>.wav|mp3|m4a"
               },
               "voiceover": {
-                "description": "English narration. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
+                "description": "Narration in the video's language. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 600

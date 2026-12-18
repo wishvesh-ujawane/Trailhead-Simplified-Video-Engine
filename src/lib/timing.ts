@@ -1,7 +1,7 @@
 // Turns a video spec + synced media into a frame-accurate timeline.
 // Shared with Node - imports must keep their .ts extension.
 import type { Scene, VideoSpec } from "../schema/video.ts";
-import type { VideoMeta } from "./meta.ts";
+import type { VideoMeta, Word } from "./meta.ts";
 
 export const WORDS_PER_MINUTE = 150;
 export const VOICE_DELAY_SECONDS = 0.3;
@@ -20,6 +20,13 @@ export const countWords = (text: string) =>
 
 export const estimateSpeechSeconds = (text: string) =>
   (countWords(text) / WORDS_PER_MINUTE) * 60;
+
+// Word timings are only trusted when they describe exactly the current voiceover words.
+const matchingWords = (words: Word[] | undefined, voiceover: string): Word[] | null => {
+  if (!words) return null;
+  const expected = stripAudioTags(voiceover).split(/\s+/).filter(Boolean);
+  return words.length === expected.length && words.every((w, i) => w.text === expected[i]) ? words : null;
+};
 
 // Used when a scene has neither a voiceover nor an explicit duration.
 export const defaultSceneSeconds = (scene: Scene): number => {
@@ -59,6 +66,8 @@ export type TimelineVoice = {
   source: "audio" | "estimate";
   startFrame: number;
   durationInFrames: number;
+  // Real word timings (ms from the voice start), when the clip has a matching .align.json.
+  words: Word[] | null;
 };
 
 export type TimelineScene = {
@@ -108,6 +117,7 @@ export const buildTimeline = (spec: VideoSpec, meta: VideoMeta): Timeline => {
               Math.round(voiceSeconds * fps),
               durationInFrames - delayFrames,
             ),
+            words: clip && scene.voiceover ? matchingWords(meta.words[scene.id], scene.voiceover) : null,
           };
 
     const item = { scene, index, from, durationInFrames, voice };
