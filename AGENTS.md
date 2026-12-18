@@ -56,9 +56,9 @@ videos/<NNN-slug>/video.json  --(npm run sync)-->  src/generated/ (registry + me
 | `src/brand/` | Brand tokens (`brand.ts`: colours, fonts, safe zones, logo path) and font loading (`fonts.ts`). |
 | `src/components/` | Reusable visual building blocks (AnimatedWords, CodeBlock, Captions, Pill, Background, ...). |
 | `src/scenes/` | One component per scene type + `SceneRenderer.tsx` (type -> component). |
-| `src/compositions/` | `ShortVideo.tsx` (the video), `InvalidVideo.tsx` (shown in Studio when JSON is invalid). |
-| `src/Root.tsx` | Registers one composition per video folder from `src/generated/videos.ts`. |
-| `engine/` | Node CLI (`cli.ts`): `new`, `list`, `sync`, `validate`, `voice`, `render`. Runs as TypeScript directly on Node >= 22.21 / 24.5 (type stripping; `npm run voice` uses `--use-env-proxy`). |
+| `src/compositions/` | `ShortVideo.tsx` (the video), `InvalidVideo.tsx` (shown in Studio when JSON is invalid), `BrandStills.tsx` (YouTube avatar/banner/watermark, sizes in `src/lib/brand-stills.ts`). |
+| `src/Root.tsx` | Registers one composition per video folder from `src/generated/videos.ts`, plus the `Brand` stills. |
+| `engine/` | Node CLI (`cli.ts`): `new`, `list`, `sync`, `validate`, `voice`, `render`, `brand`. Runs as TypeScript directly on Node >= 22.21 / 24.5 (type stripping; `npm run voice` uses `--use-env-proxy`). |
 | `public/fonts`, `public/brand` | Bundled OFL fonts (+ licences) and the logo. |
 | `tests/` | Vitest unit tests. |
 | `docs/` | Channel playbook (strategy, content rules, idea bank, original scripts) and `WORKFLOW.md` (workflow, decision log, open items). |
@@ -115,6 +115,7 @@ videos/<NNN-slug>/            NNN = 3-digit sequence, slug = kebab-case title
 | `npm run voice -- <video>` / `--all` | Draft voiceovers: Windows TTS or ElevenLabs per `voice.provider` (`--force`, `--voices`) |
 | `npm run dev` | Sync + Remotion Studio |
 | `npm run render -- <video>` / `npm run render:all` | MP4 + cover + SRT + post text; unchanged videos are skipped (`--force`, `--concurrency N`) |
+| `npm run brand` | YouTube profile picture, banner and watermark from `public/brand/logo.svg` -> `out/brand/` |
 | `npm run sync` | Regenerate `src/generated/`, `public/media/`, `schema/video.schema.json` |
 | `npm run lint` / `npm test` | sync + ESLint + `tsc` / Vitest |
 | `powershell -ExecutionPolicy Bypass -File tools\test-tools.ps1` | Smoke-test Remotion, HyperFrames, FFmpeg, Whisper, yt-dlp ([SETUP.md](SETUP.md)) |

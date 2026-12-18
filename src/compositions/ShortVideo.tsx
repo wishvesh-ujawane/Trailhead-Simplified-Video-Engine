@@ -12,6 +12,7 @@ import { Background } from "../components/Background";
 import { BrandHeader } from "../components/BrandHeader";
 import { Captions } from "../components/Captions";
 import { ProgressBar } from "../components/ProgressBar";
+import { StepChip } from "../components/StepChip";
 import { buildCaptionPages } from "../lib/captions";
 import { mediaPath, type VideoMeta } from "../lib/meta";
 import { buildSfxEvents } from "../lib/sfx";
@@ -107,6 +108,7 @@ export const ShortVideo: React.FC<ShortVideoProps> = ({ slug, spec, meta }) => {
         />
       ) : null}
       <BrandHeader opacity={headerOpacity} />
+      <StepChip timeline={timeline} opacity={headerOpacity} />
       <ProgressBar />
       {pages.length > 0 ? <Captions pages={pages} /> : null}
     </AbsoluteFill>

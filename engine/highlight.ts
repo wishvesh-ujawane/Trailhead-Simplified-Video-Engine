@@ -46,7 +46,11 @@ const BOLD = 2;
 export const highlightCodeScenes = async (
   spec: VideoSpec,
 ): Promise<Record<string, HighlightedCode>> => {
-  const scenes = spec.scenes.filter((s) => s.type === "code");
+  const scenes = spec.scenes.flatMap((s) =>
+    (s.type === "code" || s.type === "counter") && s.code
+      ? [{ id: s.id, code: s.code, language: s.language }]
+      : [],
+  );
   if (scenes.length === 0) return {};
 
   const highlighter = await createHighlighter({

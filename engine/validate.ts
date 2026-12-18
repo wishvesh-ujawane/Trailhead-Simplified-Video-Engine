@@ -59,7 +59,7 @@ export const validateVideo = async (slug: string): Promise<ValidationReport> => 
         report.warnings.push(`Scene '${scene.id}': sfx cue '${sfx.cue}' is not in the voiceover; it plays at ${sfx.atSeconds ?? 0}s.`);
       }
     }
-    if (scene.type === "code") {
+    if ((scene.type === "code" || scene.type === "counter") && scene.code) {
       const lines = scene.code.split("\n");
       const longest = Math.max(...lines.map((l) => l.replace(/\t/g, "  ").length));
       if (longest > MAX_CODE_LINE) {

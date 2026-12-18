@@ -9,6 +9,7 @@ import { stripAudioTags } from "../src/lib/timing.ts";
 import type { VideoSpec } from "../src/schema/video.ts";
 import { ELEVENLABS_EXTENSION, elevenLabsSpeech } from "./elevenlabs.ts";
 import { findSceneAudioFiles } from "./media.ts";
+import { tightenPauses } from "./pauses.ts";
 import { audioDir } from "./paths.ts";
 import { loadVideo } from "./videos.ts";
 
@@ -55,12 +56,14 @@ export const listWindowsVoices = (): string[] => {
 const ttsHash = (text: string, voice: VideoSpec["voice"]) =>
   createHash("sha256")
     .update(
-      JSON.stringify(
-        voice.provider === "elevenlabs" ? [text, voice.provider, voice.elevenlabs] : [text, voice.name, voice.rate],
-      ),
+      JSON.stringify([
+        ...(voice.provider === "elevenlabs" ? [text, voice.provider, voice.elevenlabs] : [text, voice.name, voice.rate]),
+        ...(voice.maxPauseSeconds === undefined ? [] : [voice.maxPauseSeconds]),
+      ]),
     )
     .digest("hex")
     .slice(0, 16);
+
 
 type Job = { id: string; text: string; out: string; hash: string };
 
@@ -137,11 +140,15 @@ export const generateVoiceovers = async (slug: string, { force = false } = {}) =
   if (voice.provider === "elevenlabs" && voice.elevenlabs) {
     for (const job of jobs) {
       writeFileSync(job.out, await elevenLabsSpeech(job.text, voice.elevenlabs));
+      if (voice.maxPauseSeconds !== undefined) await tightenPauses(job.out, voice.maxPauseSeconds);
       record(job);
       saveManifest(); // keep progress if a later request fails
     }
   } else if (jobs.length) {
     runWindowsTts(jobs, voice);
+    if (voice.maxPauseSeconds !== undefined) {
+      for (const job of jobs) await tightenPauses(job.out, voice.maxPauseSeconds);
+    }
     jobs.forEach(record);
     saveManifest();
   }

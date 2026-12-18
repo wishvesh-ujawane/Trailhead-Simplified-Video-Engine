@@ -14,7 +14,7 @@ type Measured = {
   target_offset: string;
 };
 
-const ffmpeg = async (args: string[]) => {
+export const ffmpeg = async (args: string[]) => {
   const result = await RenderInternals.callFf({
     bin: "ffmpeg",
     args,

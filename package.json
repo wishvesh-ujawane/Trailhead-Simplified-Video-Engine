@@ -17,6 +17,7 @@
     "voice": "node --use-env-proxy --env-file-if-exists=.env engine/cli.ts voice",
     "render": "node engine/cli.ts render",
     "render:all": "node engine/cli.ts render --all",
+    "brand": "node engine/cli.ts brand",
     "test": "vitest run",
     "lint": "node engine/cli.ts sync && eslint src engine tests && tsc",
     "upgrade": "remotion upgrade"

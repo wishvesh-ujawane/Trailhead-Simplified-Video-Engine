@@ -1,14 +1,53 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <!-- PLACEHOLDER logo. Replace this file with the official Trailhead Simplified logo. -->
+  <!-- Trailhead Simplified logo: frosted-glass hexagon with a tick on a blue gradient tile. -->
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0070D2"/>
-      <stop offset="1" stop-color="#00386B"/>
+      <stop offset="0" stop-color="#3BA8FF"/>
+      <stop offset="0.5" stop-color="#0B63E5"/>
+      <stop offset="1" stop-color="#062A6B"/>
     </linearGradient>
+    <radialGradient id="sheen" cx="0.22" cy="0.12" r="0.75">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="frost" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.36"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.06"/>
+    </linearGradient>
+    <linearGradient id="streak" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.02"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="tick" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#CFE6FF"/>
+    </linearGradient>
+    <filter id="lift" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#020B24" flood-opacity="0.45"/>
+    </filter>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#9CCBFF" flood-opacity="0.6"/>
+    </filter>
+    <clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath>
+    <clipPath id="hex"><path d="M96 256 L176 118 H336 L416 256 L336 394 H176 Z"/></clipPath>
   </defs>
-  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg)"/>
-  <path d="M84 372 L196 196 L256 286 L312 214 L428 372 Z" fill="#0B111D" opacity="0.55"/>
-  <path d="M84 372 L196 196 L256 286 L312 214 L428 372" fill="none" stroke="#FFFFFF" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M150 420 C 220 380, 260 420, 330 380 S 400 340, 420 300" fill="none" stroke="#A8E6C4" stroke-width="18" stroke-linecap="round" stroke-dasharray="2 34"/>
-  <circle cx="312" cy="150" r="34" fill="#A8E6C4"/>
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="url(#bg)"/>
+    <rect width="512" height="512" fill="url(#sheen)"/>
+    <g filter="url(#lift)">
+      <g clip-path="url(#hex)">
+        <rect width="512" height="512" fill="url(#bg)"/>
+        <rect width="512" height="512" fill="url(#frost)"/>
+        <path d="M168 96 H 262 L 150 420 H 56 Z" fill="url(#streak)"/>
+        <path d="M282 96 H 308 L 196 420 H 170 Z" fill="url(#streak)" opacity="0.7"/>
+      </g>
+      <path d="M96 256 L176 118 H336 L416 256 L336 394 H176 Z" fill="none" stroke="url(#rim)" stroke-width="12" stroke-linejoin="round"/>
+    </g>
+    <path d="M190 262 L230 302 L318 208" fill="none" stroke="url(#tick)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+  </g>
 </svg>

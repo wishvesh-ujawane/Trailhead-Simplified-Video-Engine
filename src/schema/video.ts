@@ -42,8 +42,20 @@ const sceneBase = {
     .max(30)
     .optional()
     .describe("Force the scene length. Default: voiceover length + padding."),
+  step: z
+    .string()
+    .regex(/^\d+ \/ \d+$/, "Use 'current / total', e.g. '1 / 3'.")
+    .optional()
+    .describe("Progress chip shown in the header while this scene plays, e.g. '1 / 3'."),
   sfx: z.array(sfxCue).max(6).default([]).describe("Sound effects played during this scene."),
 };
+
+const cue = z
+  .string()
+  .trim()
+  .min(1)
+  .optional()
+  .describe("Voiceover word that reveals this element (default: its first word).");
 
 export const hookScene = z.object({
   type: z.literal("hook"),
@@ -54,6 +66,18 @@ export const hookScene = z.object({
     .array(z.string())
     .default([])
     .describe("Words in the headline to colour as accents."),
+  style: z
+    .enum(["rise", "slam"])
+    .default("rise")
+    .describe("'rise' = words float up; 'slam' = big words punch in one after another."),
+  headlineCue: cue.describe("Voiceover word that brings the headline in (default: scene start)."),
+  myth: z
+    .object({
+      label: text(30),
+      strikeCue: cue.describe("Voiceover word that strikes the myth through."),
+    })
+    .optional()
+    .describe("Badge-wall backdrop with this label; struck through on strikeCue, cleared when the headline lands."),
 });
 
 export const titleScene = z.object({
@@ -146,13 +170,6 @@ export const ICONS = [
   "code",
 ] as const;
 
-const cue = z
-  .string()
-  .trim()
-  .min(1)
-  .optional()
-  .describe("Voiceover word that reveals this element (default: its first word).");
-
 export const breakdownScene = z.object({
   type: z.literal("breakdown"),
   ...sceneBase,
@@ -192,6 +209,106 @@ export const ctaScene = z.object({
   headline: text(60).default("Follow Trailhead Simplified"),
   subline: text(100).optional(),
   button: text(24).default("Follow"),
+  channels: z
+    .array(
+      z.object({
+        platform: z.enum(["youtube", "instagram"]),
+        handle: text(32).describe("Channel name or @handle, exactly as on the platform."),
+        button: text(16).describe("e.g. 'Subscribe' or 'Follow'."),
+        doneLabel: text(16).describe("Label after the tap, e.g. 'Subscribed'."),
+        cue: cue.describe("Voiceover word that triggers the tap (default: the button label)."),
+      }),
+    )
+    .max(2)
+    .default([])
+    .describe("Channel pills with an animated tap; replaces the single button when set."),
+});
+
+export const bridgeScene = z.object({
+  type: z.literal("bridge"),
+  ...sceneBase,
+  myth: z.object({
+    label: text(24).default("Usual advice"),
+    text: text(60),
+    bustCue: cue.describe("Voiceover word that crosses the myth out (default: 40% into the scene)."),
+  }),
+  truth: z
+    .object({
+      label: text(24),
+      text: text(80),
+      cue,
+    })
+    .optional(),
+  roadmap: z.object({
+    heading: text(40).optional(),
+    items: z.array(text(40)).min(2).max(4),
+    cue,
+  }),
+});
+
+export const counterScene = z.object({
+  type: z.literal("counter"),
+  ...sceneBase,
+  title: text(60).optional(),
+  code: z.string().min(1).max(400).optional().describe("Optional short code block above the counter."),
+  language: z.enum(CODE_LANGUAGES).default("apex"),
+  fileName: text(40).optional(),
+  highlightLines: z.array(z.number().int().min(1)).default([]),
+  label: text(40).describe("What is being counted, e.g. 'SOQL queries'."),
+  limit: z.number().int().min(1).max(1_000_000),
+  countCue: cue.describe("Voiceover word that starts the count (default: 25% into the scene)."),
+  overflowCue: cue.describe("Voiceover word at which the count passes the limit (default: 60%)."),
+  error: text(90).optional().describe("Shown once the limit is passed."),
+  takeaway: text(60).optional(),
+  takeawayCue: cue,
+});
+
+export const FLOW_NODE_KINDS = ["start", "decision", "action"] as const;
+
+export const flowScene = z.object({
+  type: z.literal("flow"),
+  ...sceneBase,
+  heading: text(60).optional(),
+  question: z
+    .object({ label: text(24).default("Interviewer"), text: text(70), cue })
+    .optional()
+    .describe("Question card above the canvas, e.g. an interviewer's task."),
+  nodes: z
+    .array(z.object({ kind: z.enum(FLOW_NODE_KINDS).default("action"), label: text(24) }))
+    .min(2)
+    .max(4)
+    .describe("Code-drawn Flow canvas, top to bottom (generic, never a real org)."),
+  versus: z
+    .object({
+      label: text(16),
+      fileName: text(24).optional(),
+      lines: z.number().int().min(4).max(16).default(12),
+      cue: cue.describe("Voiceover word that starts the frantic typing (default: 20% into the scene)."),
+    })
+    .optional()
+    .describe(
+      "Code panel that types away, then shakes and greys out on focusCue while the Flow takes its place.",
+    ),
+  focusCue: cue.describe("Voiceover word where the focus moves to the Flow (the code panel loses)."),
+  buildCue: cue.describe("With versus: voiceover word that starts building the Flow nodes."),
+  verdict: text(60),
+  verdictHighlight: text(40).optional().describe("Phrase in the verdict that gets the highlighter sweep."),
+  verdictCue: cue,
+});
+
+export const revealScene = z.object({
+  type: z.literal("reveal"),
+  ...sceneBase,
+  before: z.object({ label: text(24), text: text(110) }),
+  after: z.object({
+    label: text(24),
+    rows: z
+      .array(z.object({ tag: text(12), text: text(70), cue: cue.describe("Default: the tag word.") }))
+      .min(1)
+      .max(4),
+  }),
+  wipeCue: cue.describe("Voiceover word that triggers the wipe (default: 30% into the scene)."),
+  brandCue: cue.describe("Voiceover word that pops in the channel pill (omit for no pill)."),
 });
 
 export const sceneSchema = z.discriminatedUnion("type", [
@@ -205,6 +322,10 @@ export const sceneSchema = z.discriminatedUnion("type", [
   breakdownScene,
   chatScene,
   ctaScene,
+  bridgeScene,
+  counterScene,
+  flowScene,
+  revealScene,
 ]);
 
 export const videoSchema = z
@@ -229,6 +350,12 @@ export const videoSchema = z
           .record(z.string(), z.string())
           .default({})
           .describe("TTS-only pronunciation fixes, e.g. { \"SOQL\": \"sock-el\" }."),
+        maxPauseSeconds: z
+          .number()
+          .min(0.05)
+          .max(2)
+          .optional()
+          .describe("Shorten every pause in generated drafts to this length (STYLE.md: 0.15). Recordings are never touched."),
         elevenlabs: z
           .object({
             voiceId: z.string().min(1).describe("Voice ID; list them with `npm run voice -- --voices`."),
@@ -281,7 +408,7 @@ export const videoSchema = z
         });
       }
       seen.add(scene.id);
-      if (scene.type === "code") {
+      if ((scene.type === "code" || scene.type === "counter") && scene.code) {
         const lineCount = scene.code.split("\n").length;
         scene.highlightLines.forEach((line) => {
           if (line > lineCount) {
@@ -291,6 +418,13 @@ export const videoSchema = z
               message: `Line ${line} does not exist (code has ${lineCount} lines).`,
             });
           }
+        });
+      }
+      if (scene.type === "flow" && scene.verdictHighlight && !scene.verdict.includes(scene.verdictHighlight)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["scenes", i, "verdictHighlight"],
+          message: `'${scene.verdictHighlight}' is not part of the verdict.`,
         });
       }
     });

@@ -32,7 +32,8 @@ $env:PYTHONIOENCODING = "utf-8"    # Whisper/yt-dlp output on this console
      payoff lands by 3 s.
    - Use about 100-120 words of voiceover for 45-55 s.
    - Pick scene types that show rather than tell: `breakdown` for "X has N parts", `chat` for agent or
-     user conversations, `code` for Apex, `compare` for this-vs-that.
+     user conversations, `code` for Apex, `compare` for this-vs-that, `bridge` for "usual advice fails +
+     roadmap", `counter` for limits, `flow` for Flow-vs-code, `reveal` for before/after answers.
    - Add `cue` words so animations land on the spoken word.
 4. **Draft the voice:** `npm run voice -- 003`.
    - With `voice.provider: "elevenlabs"`, use audio tags (`[excited]`, `[curious]`) sparingly, 1-2 per
@@ -67,10 +68,10 @@ $env:PYTHONIOENCODING = "utf-8"    # Whisper/yt-dlp output on this console
 |------|-------|
 | Tools | Remotion 4.0.549, HyperFrames 0.10.46 (telemetry off), FFmpeg 9.1, Whisper + yt-dlp in `.venv` (`tools\test-tools.ps1` passes all five) |
 | Style | STYLE.md, from 3 references measured with HyperFrames, Whisper and FFmpeg (`references/analysis/`) |
-| Scene types | hook, title, bullets, compare, code, question, image, cta, **breakdown**, **chat** |
+| Scene types | hook (`rise`/`slam`, badge-wall `myth`), title, bullets, compare, code, question, image, cta (+ YouTube/Instagram `channels`), breakdown, chat, **bridge**, **counter**, **flow**, **reveal**; any scene can show a `step` chip ("1 / 3") |
 | Voice | Windows TTS (offline) or **ElevenLabs** (`eleven_v4` / `eleven_v3`, audio tags) |
 | Audio | Per-scene `sfx` cues timed to spoken words, a looped music bed, automatic -14 LUFS / -1.5 dBTP mastering |
-| Videos | 001 Flow vs Apex, 002 Trigger.new vs Trigger.old (Windows TTS drafts); **003 Intro to Agentforce** (ElevenLabs Liam draft, music, SFX; 48.8 s) |
+| Videos | 001 Flow vs Apex, 002 Trigger.new vs Trigger.old (Windows TTS drafts); **003 Intro to Agentforce** (ElevenLabs Liam draft, music, SFX; 48.8 s); **004 Channel intro** "Badges won't get you hired" (first upload; ElevenLabs **Ishaan** draft, Indian-English accent; pauses trimmed; 54.9 s) |
 | Local libraries (git-ignored) | `references/` holds the reference Shorts, analysis, voice samples, Kenney CC0 packs and FreePD CC0 tracks |
 
 ---
@@ -92,6 +93,10 @@ $env:PYTHONIOENCODING = "utf-8"    # Whisper/yt-dlp output on this console
 | 2026-12-18 | Music: FreePD CC0 via archive.org; SFX: Kenney CC0 + a synthesised whoosh | Free for commercial use with no attribution. Pixabay works but has a Content ID claim risk |
 | 2026-12-18 | Every render is loudness-mastered (-14 LUFS, -1.5 dBTP) | ElevenLabs drafts came out at about -21 LUFS; platforms expect about -14 |
 | 2026-12-18 | Node floor raised to 22.21 / 24.5 | `npm run voice` uses `--use-env-proxy` and `--env-file-if-exists` |
+| 2026-12-18 | Logo: the existing hexagon + tick, redrawn as a frosted-glass hexagon on a blue gradient tile (`public/brand/logo.svg`); `npm run brand` exports the YouTube avatar, banner and watermark | You chose it over mountain, S-trail, 4-colour and cloud "TS" concepts (4 colours read as Google). Colour orbs behind the glass were removed at your request |
+| 2026-12-18 | The channel is **faceless for now**; the first upload is 004 "Badges won't get you hired" (interview angle), ending on YouTube Subscribe + Instagram Follow (`@trailheadsimplified`) | Your choice. Script: [scripts/channel-intro.md](scripts/channel-intro.md) |
+| 2026-12-18 | Video template **Hook → Bridge → Point 1 → Point 2 (re-hook) → Payoff → CTA** is built in: new scene types `bridge`, `counter`, `flow`, `reveal`, hook `slam`/`myth`, CTA `channels`, header `step` chip, `danger` brand token | Your script format; the motion prompts TS-03/04/07/11/13/14 from MOTION-PROMPTS.md, all drawn in code (no org screenshots) |
+| 2026-12-18 | 004 voice: **Ishaan** (Indian-English accent) on an English script; Point 2 rewritten as an "interview trap" (`flow` scene gains `question`, typing `versus` panel and `buildCue`) | Your choice: English text keeps the English-only rule; the old Point 2 felt flat. Library voices need ElevenLabs Starter for API use |
 
 ---
 
@@ -127,6 +132,7 @@ section 6).
 | HeyGen share-page MP4 link returns 403 | Open the embed page in a browser and use the player's own video URL |
 | FreePD.com times out; Pixabay returns 403 to scripts | FreePD closed; use the archive.org CC0 mirror. Download Pixabay in a browser |
 | ElevenLabs 402 "Free users cannot use library voices via the API" | Use default voices, or the Starter plan for library voices (e.g. the Indian-English Ishaan / Ani) |
+| Remotion's bundled FFmpeg has no `silenceremove` filter and no raw (`f32le`) muxer | `engine/pauses.ts` decodes to 16-bit WAV, trims pauses in JS and re-encodes (offline, no system FFmpeg needed) |
 | Remotion volume > 1 would clip | Don't boost voice gain in the composition; the render's mastering step sets the final loudness |
 
 ---
@@ -140,7 +146,9 @@ section 6).
 - [ ] Decide whether the signature intro line moves **after** the first 3 seconds (STYLE.md) or stays
       first (CONTENT-RULES.md, PLAN.md).
 - [ ] Engine upgrades suggested by STYLE.md: a face/video-footage scene, hard cuts instead of
-      crossfades, mint "active word box" captions at 56 px, and a `danger` (red) brand token.
+      crossfades, mint "active word box" captions at 56 px. (The `danger` token now exists.)
+- [ ] Record your own voiceover for 004 (or upgrade ElevenLabs) before publishing it.
 - [ ] Re-render 001 and 002 with `--force` so they get the loudness mastering.
+- [ ] Upload `out/brand/` (profile picture, banner, watermark) in YouTube Studio > Customisation > Branding.
 - [x] Commit the work so far (4f401df, 15a065b, 4297d02 on 2026-12-18; voice drafts stay uncommitted).
 - [ ] Push to `origin` when ready.

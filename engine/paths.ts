@@ -9,6 +9,7 @@ export const GENERATED_DIR = path.join(ROOT, "src", "generated");
 export const GENERATED_META_DIR = path.join(GENERATED_DIR, "meta");
 export const ENTRY_POINT = path.join(ROOT, "src", "index.ts");
 export const SCHEMA_FILE = path.join(ROOT, "schema", "video.schema.json");
+export const BRAND_OUT_DIR = path.join(ROOT, "out", "brand");
 
 // Order matters: the first match wins when looking up a scene's voiceover.
 export const AUDIO_EXTENSIONS = [".wav", ".mp3", ".m4a", ".aac"] as const;

@@ -70,6 +70,12 @@
             "type": "string"
           }
         },
+        "maxPauseSeconds": {
+          "description": "Shorten every pause in generated drafts to this length (STYLE.md: 0.15). Recordings are never touched.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 2
+        },
         "elevenlabs": {
           "type": "object",
           "properties": {
@@ -198,6 +204,11 @@
                 "minimum": 1,
                 "maximum": 30
               },
+              "step": {
+                "description": "Progress chip shown in the header while this scene plays, e.g. '1 / 3'.",
+                "type": "string",
+                "pattern": "^\\d+ \\/ \\d+$"
+              },
               "sfx": {
                 "default": [],
                 "description": "Sound effects played during this scene.",
@@ -250,6 +261,39 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "style": {
+                "default": "rise",
+                "description": "'rise' = words float up; 'slam' = big words punch in one after another.",
+                "type": "string",
+                "enum": [
+                  "rise",
+                  "slam"
+                ]
+              },
+              "headlineCue": {
+                "description": "Voiceover word that brings the headline in (default: scene start).",
+                "type": "string",
+                "minLength": 1
+              },
+              "myth": {
+                "description": "Badge-wall backdrop with this label; struck through on strikeCue, cleared when the headline lands.",
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 30
+                  },
+                  "strikeCue": {
+                    "description": "Voiceover word that strikes the myth through.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "label"
+                ]
               }
             },
             "required": [
@@ -281,6 +325,11 @@
                 "type": "number",
                 "minimum": 1,
                 "maximum": 30
+              },
+              "step": {
+                "description": "Progress chip shown in the header while this scene plays, e.g. '1 / 3'.",
+                "type": "string",
+                "pattern": "^\\d+ \\/ \\d+$"
               },
               "sfx": {
                 "default": [],
@@ -362,6 +411,11 @@
                 "type": "number",
                 "minimum": 1,
                 "maximum": 30
+              },
+              "step": {
+                "description": "Progress chip shown in the header while this scene plays, e.g. '1 / 3'.",
+                "type": "string",
+                "pattern": "^\\d+ \\/ \\d+$"
               },
               "sfx": {
                 "default": [],
@@ -448,6 +502,11 @@
                 "type": "number",
                 "minimum": 1,
                 "maximum": 30
+              },
+              "step": {
+                "description": "Progress chip shown in the header while this scene plays, e.g. '1 / 3'.",
+                "type": "string",
+                "pattern": "^\\d+ \\/ \\d+$"
               },
               "sfx": {
                 "default": [],
@@ -574,6 +633,11 @@
                 "minimum": 1,
                 "maximum": 30
               },
+              "step": {
+                "description": "Progress chip shown in the header while this scene plays, e.g. '1 / 3'.",
+                "type": "string",
+                "pattern": "^\\d+ \\/ \\d+$"
+              },
               "sfx": {
                 "default": [],
                 "description": "Sound effects played during this scene.",
@@ -686,6 +750,11 @@
                 "minimum": 1,
                 "maximum": 30
               },
+              "step": {
+                "description": "Progress chip shown in the header while this scene plays, e.g. '1 / 3'.",
+                "type": "string",
+                "pattern": "^\\d+ \\/ \\d+$"
+              },
               "sfx": {
                 "default": [],
                 "description": "Sound effects played during this scene.",
@@ -781,6 +850,11 @@
                 "minimum": 1,
                 "maximum": 30
               },
+              "step": {
+                "description": "Progress chip shown in the header while this scene plays, e.g. '1 / 3'.",
+                "type": "string",
+                "pattern": "^\\d+ \\/ \\d+$"
+              },
               "sfx": {
                 "default": [],
                 "description": "Sound effects played during this scene.",
@@ -869,6 +943,11 @@
                 "type": "number",
                 "minimum": 1,
                 "maximum": 30
+              },
+              "step": {
+                "description": "Progress chip shown in the header while this scene plays, e.g. '1 / 3'.",
+                "type": "string",
+                "pattern": "^\\d+ \\/ \\d+$"
               },
               "sfx": {
                 "default": [],
@@ -1007,6 +1086,11 @@
                 "minimum": 1,
                 "maximum": 30
               },
+              "step": {
+                "description": "Progress chip shown in the header while this scene plays, e.g. '1 / 3'.",
+                "type": "string",
+                "pattern": "^\\d+ \\/ \\d+$"
+              },
               "sfx": {
                 "default": [],
                 "description": "Sound effects played during this scene.",
@@ -1126,6 +1210,11 @@
                 "minimum": 1,
                 "maximum": 30
               },
+              "step": {
+                "description": "Progress chip shown in the header while this scene plays, e.g. '1 / 3'.",
+                "type": "string",
+                "pattern": "^\\d+ \\/ \\d+$"
+              },
               "sfx": {
                 "default": [],
                 "description": "Sound effects played during this scene.",
@@ -1177,11 +1266,686 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 24
+              },
+              "channels": {
+                "default": [],
+                "description": "Channel pills with an animated tap; replaces the single button when set.",
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "platform": {
+                      "type": "string",
+                      "enum": [
+                        "youtube",
+                        "instagram"
+                      ]
+                    },
+                    "handle": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32,
+                      "description": "Channel name or @handle, exactly as on the platform."
+                    },
+                    "button": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 16,
+                      "description": "e.g. 'Subscribe' or 'Follow'."
+                    },
+                    "doneLabel": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 16,
+                      "description": "Label after the tap, e.g. 'Subscribed'."
+                    },
+                    "cue": {
+                      "description": "Voiceover word that triggers the tap (default: the button label).",
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "platform",
+                    "handle",
+                    "button",
+                    "doneLabel"
+                  ]
+                }
               }
             },
             "required": [
               "type",
               "id"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "bridge"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "description": "Unique per video. Voiceover file: audio/<id>.wav|mp3|m4a"
+              },
+              "voiceover": {
+                "description": "English narration. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600
+              },
+              "durationInSeconds": {
+                "description": "Force the scene length. Default: voiceover length + padding.",
+                "type": "number",
+                "minimum": 1,
+                "maximum": 30
+              },
+              "step": {
+                "description": "Progress chip shown in the header while this scene plays, e.g. '1 / 3'.",
+                "type": "string",
+                "pattern": "^\\d+ \\/ \\d+$"
+              },
+              "sfx": {
+                "default": [],
+                "description": "Sound effects played during this scene.",
+                "maxItems": 6,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "file": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "File inside videos/<slug>/audio/, e.g. 'sfx/pop.wav'."
+                    },
+                    "cue": {
+                      "description": "Voiceover word that triggers the sound (same matching as scene cues).",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "atSeconds": {
+                      "description": "Seconds after the scene starts. Used when there is no cue (default 0).",
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "volume": {
+                      "default": 0.5,
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "file"
+                  ]
+                }
+              },
+              "myth": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "default": "Usual advice",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 24
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "bustCue": {
+                    "description": "Voiceover word that crosses the myth out (default: 40% into the scene).",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "text"
+                ]
+              },
+              "truth": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 24
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "cue": {
+                    "description": "Voiceover word that reveals this element (default: its first word).",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "label",
+                  "text"
+                ]
+              },
+              "roadmap": {
+                "type": "object",
+                "properties": {
+                  "heading": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "items": {
+                    "minItems": 2,
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    }
+                  },
+                  "cue": {
+                    "description": "Voiceover word that reveals this element (default: its first word).",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "id",
+              "myth",
+              "roadmap"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "counter"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "description": "Unique per video. Voiceover file: audio/<id>.wav|mp3|m4a"
+              },
+              "voiceover": {
+                "description": "English narration. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600
+              },
+              "durationInSeconds": {
+                "description": "Force the scene length. Default: voiceover length + padding.",
+                "type": "number",
+                "minimum": 1,
+                "maximum": 30
+              },
+              "step": {
+                "description": "Progress chip shown in the header while this scene plays, e.g. '1 / 3'.",
+                "type": "string",
+                "pattern": "^\\d+ \\/ \\d+$"
+              },
+              "sfx": {
+                "default": [],
+                "description": "Sound effects played during this scene.",
+                "maxItems": 6,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "file": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "File inside videos/<slug>/audio/, e.g. 'sfx/pop.wav'."
+                    },
+                    "cue": {
+                      "description": "Voiceover word that triggers the sound (same matching as scene cues).",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "atSeconds": {
+                      "description": "Seconds after the scene starts. Used when there is no cue (default 0).",
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "volume": {
+                      "default": 0.5,
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "file"
+                  ]
+                }
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "code": {
+                "description": "Optional short code block above the counter.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              "language": {
+                "default": "apex",
+                "type": "string",
+                "enum": [
+                  "apex",
+                  "soql",
+                  "javascript",
+                  "typescript",
+                  "html",
+                  "css",
+                  "json",
+                  "xml",
+                  "bash",
+                  "yaml"
+                ]
+              },
+              "fileName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "highlightLines": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "description": "What is being counted, e.g. 'SOQL queries'."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000
+              },
+              "countCue": {
+                "description": "Voiceover word that starts the count (default: 25% into the scene).",
+                "type": "string",
+                "minLength": 1
+              },
+              "overflowCue": {
+                "description": "Voiceover word at which the count passes the limit (default: 60%).",
+                "type": "string",
+                "minLength": 1
+              },
+              "error": {
+                "description": "Shown once the limit is passed.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 90
+              },
+              "takeaway": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "takeawayCue": {
+                "description": "Voiceover word that reveals this element (default: its first word).",
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "type",
+              "id",
+              "label",
+              "limit"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "flow"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "description": "Unique per video. Voiceover file: audio/<id>.wav|mp3|m4a"
+              },
+              "voiceover": {
+                "description": "English narration. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600
+              },
+              "durationInSeconds": {
+                "description": "Force the scene length. Default: voiceover length + padding.",
+                "type": "number",
+                "minimum": 1,
+                "maximum": 30
+              },
+              "step": {
+                "description": "Progress chip shown in the header while this scene plays, e.g. '1 / 3'.",
+                "type": "string",
+                "pattern": "^\\d+ \\/ \\d+$"
+              },
+              "sfx": {
+                "default": [],
+                "description": "Sound effects played during this scene.",
+                "maxItems": 6,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "file": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "File inside videos/<slug>/audio/, e.g. 'sfx/pop.wav'."
+                    },
+                    "cue": {
+                      "description": "Voiceover word that triggers the sound (same matching as scene cues).",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "atSeconds": {
+                      "description": "Seconds after the scene starts. Used when there is no cue (default 0).",
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "volume": {
+                      "default": 0.5,
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "file"
+                  ]
+                }
+              },
+              "heading": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "question": {
+                "description": "Question card above the canvas, e.g. an interviewer's task.",
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "default": "Interviewer",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 24
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 70
+                  },
+                  "cue": {
+                    "description": "Voiceover word that reveals this element (default: its first word).",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "text"
+                ]
+              },
+              "nodes": {
+                "minItems": 2,
+                "maxItems": 4,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "default": "action",
+                      "type": "string",
+                      "enum": [
+                        "start",
+                        "decision",
+                        "action"
+                      ]
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 24
+                    }
+                  },
+                  "required": [
+                    "label"
+                  ]
+                },
+                "description": "Code-drawn Flow canvas, top to bottom (generic, never a real org)."
+              },
+              "versus": {
+                "description": "Code panel that types away, then shakes and greys out on focusCue while the Flow takes its place.",
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 16
+                  },
+                  "fileName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 24
+                  },
+                  "lines": {
+                    "default": 12,
+                    "type": "integer",
+                    "minimum": 4,
+                    "maximum": 16
+                  },
+                  "cue": {
+                    "description": "Voiceover word that starts the frantic typing (default: 20% into the scene).",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "label"
+                ]
+              },
+              "focusCue": {
+                "description": "Voiceover word where the focus moves to the Flow (the code panel loses).",
+                "type": "string",
+                "minLength": 1
+              },
+              "buildCue": {
+                "description": "With versus: voiceover word that starts building the Flow nodes.",
+                "type": "string",
+                "minLength": 1
+              },
+              "verdict": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "verdictHighlight": {
+                "description": "Phrase in the verdict that gets the highlighter sweep.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "verdictCue": {
+                "description": "Voiceover word that reveals this element (default: its first word).",
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "type",
+              "id",
+              "nodes",
+              "verdict"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "reveal"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "description": "Unique per video. Voiceover file: audio/<id>.wav|mp3|m4a"
+              },
+              "voiceover": {
+                "description": "English narration. Also used for burned-in captions. ElevenLabs audio tags like [excited] are spoken as direction, never captioned.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600
+              },
+              "durationInSeconds": {
+                "description": "Force the scene length. Default: voiceover length + padding.",
+                "type": "number",
+                "minimum": 1,
+                "maximum": 30
+              },
+              "step": {
+                "description": "Progress chip shown in the header while this scene plays, e.g. '1 / 3'.",
+                "type": "string",
+                "pattern": "^\\d+ \\/ \\d+$"
+              },
+              "sfx": {
+                "default": [],
+                "description": "Sound effects played during this scene.",
+                "maxItems": 6,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "file": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "File inside videos/<slug>/audio/, e.g. 'sfx/pop.wav'."
+                    },
+                    "cue": {
+                      "description": "Voiceover word that triggers the sound (same matching as scene cues).",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "atSeconds": {
+                      "description": "Seconds after the scene starts. Used when there is no cue (default 0).",
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "volume": {
+                      "default": 0.5,
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "file"
+                  ]
+                }
+              },
+              "before": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 24
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 110
+                  }
+                },
+                "required": [
+                  "label",
+                  "text"
+                ]
+              },
+              "after": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 24
+                  },
+                  "rows": {
+                    "minItems": 1,
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "tag": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 12
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 70
+                        },
+                        "cue": {
+                          "description": "Default: the tag word.",
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "tag",
+                        "text"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "label",
+                  "rows"
+                ]
+              },
+              "wipeCue": {
+                "description": "Voiceover word that triggers the wipe (default: 30% into the scene).",
+                "type": "string",
+                "minLength": 1
+              },
+              "brandCue": {
+                "description": "Voiceover word that pops in the channel pill (omit for no pill).",
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "type",
+              "id",
+              "before",
+              "after"
             ]
           }
         ]

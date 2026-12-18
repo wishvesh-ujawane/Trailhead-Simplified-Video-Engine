@@ -4,7 +4,7 @@
 export const BRAND = {
   name: "Trailhead Simplified",
   tagline: "Salesforce Simplified. Career Amplified.",
-  // Path inside public/. Replace public/brand/logo.svg with the real logo (or point this at logo.png).
+  // Path inside public/. Also used by `npm run brand` for the YouTube profile picture, banner and watermark.
   logoFile: "brand/logo.svg",
 } as const;
 
@@ -20,6 +20,8 @@ export const COLORS = {
   muted: "#9AA8BD",
   panel: "#111A2B",
   panelBorder: "#1F2C44",
+  // Errors and limits only ("wrong way" moments); at most one urgency beat per video.
+  danger: "#FF5A66",
 } as const;
 
 export const FONTS = {

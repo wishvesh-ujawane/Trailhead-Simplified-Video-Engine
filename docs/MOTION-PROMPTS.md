@@ -317,6 +317,10 @@ frames at 10/50/95% of every scene.
 | P3 | `ui-mock` scene (TS-10, TS-11) | New scene type | Admin and Flow topics without screenshots |
 | P3 | Transparent overlays (TS-12) + async loop (TS-16) | New composition/component | Long-form YouTube editing |
 
+**Built so far (2026-12-18, for 004):** `counter` + `danger` token (TS-07), `reveal` wipe (TS-14),
+hook `style: "slam"` (TS-03) with a badge-wall `myth`, a `flow` canvas scene with a highlighter-sweep
+verdict (TS-11 + TS-04), and CTA `channels` with cursor taps (TS-13). See the README scene table.
+
 ## 6. Review checklist (every video)
 
 - [ ] Hook lands in the first 3 s; no brand sting before it.

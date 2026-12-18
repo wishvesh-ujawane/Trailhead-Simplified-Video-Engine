@@ -90,7 +90,7 @@ videos/003-soql-basics/
 
 | `type` | Use it for | Key fields |
 |---|---|---|
-| `hook` | Bold opening line (first 3 seconds) | `headline`, `kicker`, `highlight[]` |
+| `hook` | Bold opening line (first 3 seconds) | `headline`, `kicker`, `highlight[]`, `style` (`rise`/`slam`), `headlineCue`, `myth` `{label, strikeCue}` (badge wall struck through, then cleared) |
 | `title` | Section title | `title`, `subtitle`, `pill` |
 | `bullets` | 1-6 key points revealed one by one | `heading`, `items[]`, `numbered` |
 | `compare` | Two options side by side (e.g. Flow vs Apex) | `left` / `right` `{label, items[]}`, `verdict` |
@@ -99,14 +99,19 @@ videos/003-soql-basics/
 | `image` | Screenshot or diagram from `assets/` with slow zoom | `file`, `title`, `caption`, `fit` |
 | `breakdown` | A central node with 2-4 connected parts (e.g. the parts of an agent) | `hub`, `hubIcon`, `heading`, `parts[]` `{title, detail, icon, cue}` |
 | `chat` | Animated chat: user message, reasoning steps that tick off, typing dots, reply | `user`, `steps[]` `{label, value, cue}`, `reply`, `replyCue`, `agentName` |
-| `cta` | Logo, follow button and tagline | `headline`, `subline`, `button` |
+| `bridge` | "Why the usual advice fails" + roadmap: myth card crossed out, the real question, numbered roadmap | `myth` `{label, text, bustCue}`, `truth` `{label, text, cue}`, `roadmap` `{heading, items[], cue}` |
+| `counter` | Optional code block + a counter that speeds up and turns red past a limit (governor limits) | `code`, `label`, `limit`, `countCue`, `overflowCue`, `error`, `takeaway`, `takeawayCue` |
+| `flow` | "Interview trap": optional question card, a code panel that types frantically then shakes and greys out, a code-drawn Flow canvas (start / decision / action) that builds in its place, verdict with a highlighter sweep | `heading`, `question` `{label, text, cue}`, `nodes[]` `{kind, label}`, `versus` `{label, fileName, lines, cue}`, `focusCue`, `buildCue`, `verdict`, `verdictHighlight`, `verdictCue` |
+| `reveal` | "Before → after" cards swapped by a three-band diagonal wipe, optional channel pill | `before` `{label, text}`, `after` `{label, rows[]}` `{tag, text, cue}`, `wipeCue`, `brandCue` |
+| `cta` | Logo, follow button and tagline; or YouTube/Instagram pills tapped by a cursor | `headline`, `subline`, `button`, `channels[]` `{platform, handle, button, doneLabel, cue}` |
 
-`cue` / `replyCue` name a voiceover word: the element appears when that word is spoken (default: the
+`cue` / `replyCue` / `...Cue` name a voiceover word: the element appears when that word is spoken (default: the
 part title or step label; if the word isn't in the voiceover, reveals are spread evenly). Icons:
 `agent`, `target`, `list`, `bolt`, `shield`, `chat`, `user`, `flow`, `code`.
 
 Every scene has a unique `id` and may have `voiceover` (English narration, also used for the burned-in
-captions), `durationInSeconds` (override) and `sfx` (sound effects, below). Video-level options: `fps`
+captions), `durationInSeconds` (override), `step` (a `"1 / 3"` progress chip in the header) and `sfx`
+(sound effects, below). Video-level options: `fps`
 (30/60), `captions`, `voice` (below), `music` (`file`, `volume`), `coverAtSeconds`, `publish`. The full
 contract is in [src/schema/video.ts](src/schema/video.ts).
 
@@ -130,7 +135,8 @@ contract is in [src/schema/video.ts](src/schema/video.ts).
     `model`: `eleven_v4` (most expressive), `eleven_v3` (expressive) or `eleven_multilingual_v2`
     (steady; also uses `style` and `speed`). Lower `stability` = more emotion. With v3/v4 you can direct
     the delivery with audio tags in the voiceover, e.g. `"[excited] Try it free!"`. Tags are never
-    shown in captions. `lexicon` fixes pronunciation for both providers.
+    shown in captions. `lexicon` fixes pronunciation for both providers. `maxPauseSeconds` (e.g. `0.15`,
+    STYLE.md) shortens every pause in generated drafts; your own recordings are never touched.
 - Captions are generated from the voiceover **text**, so they are always spelled correctly; word
   timing is spread across each scene's audio.
 - `npm run validate` warns when a video is outside the 30-60 second target.
@@ -155,6 +161,7 @@ contract is in [src/schema/video.ts](src/schema/video.ts).
 | `npm run dev` | Open Remotion Studio |
 | `npm run render -- <video>` | Render one video (`--force`, `--concurrency N`) |
 | `npm run render:all` | Render every video; unchanged videos are skipped |
+| `npm run brand` | Export the YouTube profile picture, banner and watermark to `out/brand/` |
 | `npm run sync` | Regenerate Studio data (runs automatically with dev/render) |
 | `npm run lint` / `npm test` | ESLint + TypeScript / unit tests |
 
@@ -163,14 +170,14 @@ contract is in [src/schema/video.ts](src/schema/video.ts).
 ## Project structure
 
 ```
-engine/      Node CLI: new, list, validate, voice, render, sync
+engine/      Node CLI: new, list, validate, voice, render, sync, brand
 src/
   schema/      video.json contract (zod)
   lib/         timeline, captions and shared types
   brand/       colours, fonts, safe zones, logo path
   components/  animated text, code block, captions, header, progress bar
   scenes/      one component per scene type
-  compositions/ShortVideo.tsx   the video itself
+  compositions/ShortVideo.tsx   the video itself; BrandStills.tsx = YouTube channel artwork
 public/      fonts (OFL) and brand logo
 videos/      one folder per video
 schema/      generated JSON Schema for editor autocomplete
@@ -181,9 +188,20 @@ docs/        channel playbook: strategy, content rules, idea bank, original scri
 
 ## Branding and logo
 
-Brand tokens live in [src/brand/brand.ts](src/brand/brand.ts). The logo at
-`public/brand/logo.svg` is a **placeholder**: replace the file with the official logo (or set
-`BRAND.logoFile` to e.g. `brand/logo.png`).
+Brand tokens live in [src/brand/brand.ts](src/brand/brand.ts). The logo is
+[public/brand/logo.svg](public/brand/logo.svg): a frosted-glass hexagon with a tick on a blue
+gradient tile. Every video uses it in the header and the CTA scene.
+
+`npm run brand` renders the YouTube channel artwork from the same logo into `out/brand/` (not committed):
+
+| File | Size | Upload in YouTube Studio |
+|------|------|--------------------------|
+| `youtube-profile-picture.png` | 800 x 800 | Customisation > Branding > Picture |
+| `youtube-banner.png` | 2560 x 1440 (text inside the 1546 x 423 safe area) | Customisation > Branding > Banner image |
+| `youtube-watermark.png` | 150 x 150 | Customisation > Branding > Video watermark |
+
+To change the logo, edit `logo.svg` (keep it text-free and inside the centre circle, since YouTube
+crops avatars to a circle), then run `npm run brand` and re-render the videos.
 
 ## Contributing and AI agents
 

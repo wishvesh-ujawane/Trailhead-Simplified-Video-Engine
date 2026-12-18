@@ -43,6 +43,14 @@ export const defaultSceneSeconds = (scene: Scene): number => {
       return 5 + scene.steps.length;
     case "cta":
       return 4;
+    case "bridge":
+      return 4 + scene.roadmap.items.length;
+    case "counter":
+      return 6;
+    case "flow":
+      return 3 + scene.nodes.length;
+    case "reveal":
+      return 4 + scene.after.rows.length;
   }
 };
 

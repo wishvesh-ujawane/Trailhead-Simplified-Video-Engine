@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildCaptionPages, buildCaptions, cueOffsetFrames } from "../src/lib/captions.ts";
+import { counterValue } from "../src/lib/counter.ts";
 import { emptyMeta } from "../src/lib/meta.ts";
 import { buildSfxEvents } from "../src/lib/sfx.ts";
 import {
@@ -11,6 +12,7 @@ import {
 } from "../src/lib/timing.ts";
 import { videoSchema, type VideoInput } from "../src/schema/video.ts";
 import { applyLexicon } from "../engine/voice.ts";
+import { keptRanges } from "../engine/pauses.ts";
 
 const spec = (input: Partial<VideoInput> = {}) =>
   videoSchema.parse({
@@ -49,6 +51,41 @@ describe("videoSchema", () => {
       scenes: [{ type: "code", id: "c", code: "a\nb", highlightLines: [3] }],
     });
     expect(result.success).toBe(false);
+    const counter = videoSchema.safeParse({
+      title: "T",
+      scenes: [{ type: "counter", id: "c", code: "a", highlightLines: [2], label: "Queries", limit: 100 }],
+    });
+    expect(counter.success).toBe(false);
+  });
+
+  it("requires a flow verdict highlight to be part of the verdict", () => {
+    const flow = (verdictHighlight: string) =>
+      videoSchema.safeParse({
+        title: "T",
+        scenes: [
+          {
+            type: "flow",
+            id: "f",
+            nodes: [{ kind: "start", label: "Saved" }, { label: "Update" }],
+            verdict: "Flow first. Apex when needed.",
+            verdictHighlight,
+          },
+        ],
+      }).success;
+    expect(flow("Flow first")).toBe(true);
+    expect(flow("Apex first")).toBe(false);
+  });
+});
+
+describe("counterValue", () => {
+  it("counts up to the limit, holds it, then passes it at the overflow frame", () => {
+    expect(counterValue(9, 10, 70, 100)).toBe(0);
+    expect(counterValue(10, 10, 70, 100)).toBe(1);
+    expect(counterValue(64, 10, 70, 100)).toBe(100);
+    expect(counterValue(69, 10, 70, 100)).toBe(100);
+    expect(counterValue(70, 10, 70, 100)).toBe(101);
+    const values = Array.from({ length: 60 }, (_, i) => counterValue(10 + i, 10, 70, 100));
+    expect(values.every((v, i) => i === 0 || v >= values[i - 1])).toBe(true);
   });
 });
 
@@ -148,6 +185,25 @@ describe("buildSfxEvents", () => {
     expect(pop.frame).toBe(b.voice!.startFrame + cueOffsetFrames("Every agent has three subagents.", "subagents", b.voice!.durationInFrames)!);
     expect(whoosh.frame).toBe(b.from + 30);
     expect(missing.frame).toBe(b.from);
+  });
+});
+
+describe("keptRanges", () => {
+  it("cuts long pauses and leading/trailing silence to the limit, keeping short pauses", () => {
+    const rate = 1000;
+    const tone = (s: number) => Array.from({ length: s * rate }, (_, i) => (i % 2 ? 0.5 : -0.5));
+    const quiet = (s: number) => Array.from({ length: s * rate }, () => 0);
+    const samples = Float32Array.from([
+      ...quiet(0.2), ...tone(0.5), ...quiet(1), ...tone(0.25), ...quiet(0.1), ...tone(0.25), ...quiet(0.3),
+    ]);
+    const ranges = keptRanges(samples, rate, 0.15);
+    expect(ranges).toEqual([
+      [150, 775],
+      [1625, 2450],
+    ]);
+    const kept = ranges.reduce((n, [a, b]) => n + b - a, 0) / rate;
+    // 1 s of speech + 0.05 lead + 0.15 long pause + 0.1 short pause (untouched) + 0.15 tail
+    expect(kept).toBeCloseTo(1.45, 5);
   });
 });
 

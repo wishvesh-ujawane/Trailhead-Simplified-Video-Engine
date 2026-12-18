@@ -1,14 +1,18 @@
 import type { TimelineScene } from "../lib/timing";
 import type { VideoMeta } from "../lib/meta";
 import { BreakdownScene } from "./BreakdownScene";
+import { BridgeScene } from "./BridgeScene";
 import { BulletsScene } from "./BulletsScene";
 import { ChatScene } from "./ChatScene";
 import { CodeScene } from "./CodeScene";
 import { CompareScene } from "./CompareScene";
+import { CounterScene } from "./CounterScene";
 import { CtaScene } from "./CtaScene";
+import { FlowScene } from "./FlowScene";
 import { HookScene } from "./HookScene";
 import { ImageScene } from "./ImageScene";
 import { QuestionScene } from "./QuestionScene";
+import { RevealScene } from "./RevealScene";
 import { TitleScene } from "./TitleScene";
 
 // To add a scene type: extend src/schema/video.ts, create the component, add a case here.
@@ -47,5 +51,13 @@ export const SceneRenderer: React.FC<{
       return <ChatScene scene={scene} {...common} />;
     case "cta":
       return <CtaScene scene={scene} {...common} />;
+    case "bridge":
+      return <BridgeScene scene={scene} {...common} />;
+    case "counter":
+      return <CounterScene scene={scene} {...common} />;
+    case "flow":
+      return <FlowScene scene={scene} {...common} />;
+    case "reveal":
+      return <RevealScene scene={scene} {...common} />;
   }
 };
