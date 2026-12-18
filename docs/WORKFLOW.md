@@ -150,5 +150,6 @@ section 6).
 - [ ] Record your own voiceover for 004 (or upgrade ElevenLabs) before publishing it.
 - [ ] Re-render 001 and 002 with `--force` so they get the loudness mastering.
 - [ ] Upload `out/brand/` (profile picture, banner, watermark) in YouTube Studio > Customisation > Branding.
-- [x] Commit the work so far (4f401df, 15a065b, 4297d02 on 2026-12-18; voice drafts stay uncommitted).
-- [ ] Push to `origin` when ready.
+- [x] Commit the work so far (4f401df, 15a065b, 4297d02 on 2026-12-18; ad849b6, 2e84b12, 8b6b118 later the same day;
+      voice drafts stay uncommitted).
+- [x] Push to `origin` (2026-12-18, up to 8b6b118).
