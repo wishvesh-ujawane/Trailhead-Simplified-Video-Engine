@@ -142,4 +142,5 @@ section 6).
 - [ ] Engine upgrades suggested by STYLE.md: a face/video-footage scene, hard cuts instead of
       crossfades, mint "active word box" captions at 56 px, and a `danger` (red) brand token.
 - [ ] Re-render 001 and 002 with `--force` so they get the loudness mastering.
-- [ ] Commit the work so far (nothing from this session is committed yet).
+- [x] Commit the work so far (4f401df, 15a065b, 4297d02 on 2026-12-18; voice drafts stay uncommitted).
+- [ ] Push to `origin` when ready.
