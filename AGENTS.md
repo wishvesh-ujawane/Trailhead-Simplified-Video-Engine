@@ -112,8 +112,10 @@ videos/<NNN-slug>/            NNN = 3-digit sequence, slug = kebab-case title
 - A file in `audio/` that `npm run voice` did not generate (or that was replaced) is treated as a
   **human recording** and is never overwritten. ElevenLabs drafts made before word timings existed are
   kept as "legacy" until `--force` (regenerating costs credits); `npm run align` times them for free.
-- Generated voiceovers are currently **not committed** (owner decision). Stage video folders by
-  explicit path (`video.json`, `script.md`, `.gitkeep`), never `git add .`.
+- Generated voiceovers **are committed** together with `audio/.tts.json` (the manifest that marks them as
+  generated, so they are never mistaken for recordings) and their `.align.json` word timings (owner decision
+  2026-12-19: ElevenLabs is the published voice, and regenerating costs credits and gives a different take).
+  Stage video folders by explicit path, never `git add .`.
 - Music and sound effects must be free for commercial use (CC0, Pixabay licence or similar); record
   each file's source and licence in `script.md` / `audio/sfx/SOURCES.txt`. Renders are mastered to
   -14 LUFS automatically (`engine/master.ts`), so set `music.volume` relative to the voice only.

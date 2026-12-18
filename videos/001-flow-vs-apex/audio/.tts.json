@@ -1,0 +1,22 @@
+{
+  "hook": {
+    "hash": "1cb70575fb9cc75c",
+    "size": 237382
+  },
+  "compare": {
+    "hash": "2bff12a366e30ffe",
+    "size": 735862
+  },
+  "apex-example": {
+    "hash": "fdf0283400384003",
+    "size": 519142
+  },
+  "rule": {
+    "hash": "f336c66c940cc9cb",
+    "size": 571702
+  },
+  "cta": {
+    "hash": "badbbfb5ca240ed5",
+    "size": 191302
+  }
+}

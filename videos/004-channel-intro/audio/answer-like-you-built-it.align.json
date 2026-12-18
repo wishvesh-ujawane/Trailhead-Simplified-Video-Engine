@@ -1,0 +1,152 @@
+{
+ "version": 1,
+ "source": "whisper",
+ "audioFile": "answer-like-you-built-it.mp3",
+ "audioSha256": "df83bfb86ca8bf23739b6678798a5a4d549ffa11eed6e3545542cfedacc72462",
+ "textSha256": "eb2a7fd072a58f4acc0e5ab61d51383d498115093fd1c8855a4d9b565bed222b",
+ "spokenText": "Three, the big one. Answer like you've built it. Problem, fix, result. I'm Wishvesh, a Salesforce Tech Lead, and that's this channel, one real -project skill per Short. You've built a Salesforce Tech Lead, and you've built it.",
+ "words": [
+  {
+   "text": "Three,",
+   "startMs": 0,
+   "endMs": 220
+  },
+  {
+   "text": "the",
+   "startMs": 460,
+   "endMs": 600
+  },
+  {
+   "text": "big",
+   "startMs": 600,
+   "endMs": 920
+  },
+  {
+   "text": "one:",
+   "startMs": 920,
+   "endMs": 1200
+  },
+  {
+   "text": "answer",
+   "startMs": 1480,
+   "endMs": 1760
+  },
+  {
+   "text": "like",
+   "startMs": 1760,
+   "endMs": 2100
+  },
+  {
+   "text": "you've",
+   "startMs": 2100,
+   "endMs": 2400
+  },
+  {
+   "text": "built",
+   "startMs": 2400,
+   "endMs": 2660
+  },
+  {
+   "text": "it.",
+   "startMs": 2660,
+   "endMs": 2900
+  },
+  {
+   "text": "Problem,",
+   "startMs": 3120,
+   "endMs": 3360
+  },
+  {
+   "text": "fix,",
+   "startMs": 3620,
+   "endMs": 3820
+  },
+  {
+   "text": "result.",
+   "startMs": 4160,
+   "endMs": 4440
+  },
+  {
+   "text": "I'm",
+   "startMs": 4820,
+   "endMs": 4960
+  },
+  {
+   "text": "Wishvesh,",
+   "startMs": 4960,
+   "endMs": 5520
+  },
+  {
+   "text": "a",
+   "startMs": 5660,
+   "endMs": 5760
+  },
+  {
+   "text": "Salesforce",
+   "startMs": 5760,
+   "endMs": 6200
+  },
+  {
+   "text": "Tech",
+   "startMs": 6200,
+   "endMs": 6480
+  },
+  {
+   "text": "Lead,",
+   "startMs": 6480,
+   "endMs": 6700
+  },
+  {
+   "text": "and",
+   "startMs": 6980,
+   "endMs": 7060
+  },
+  {
+   "text": "that's",
+   "startMs": 7060,
+   "endMs": 7380
+  },
+  {
+   "text": "this",
+   "startMs": 7380,
+   "endMs": 7520
+  },
+  {
+   "text": "channel:",
+   "startMs": 7520,
+   "endMs": 7860
+  },
+  {
+   "text": "one",
+   "startMs": 8140,
+   "endMs": 8300
+  },
+  {
+   "text": "real-project",
+   "startMs": 8300,
+   "endMs": 8560
+  },
+  {
+   "text": "skill",
+   "startMs": 8920,
+   "endMs": 9260
+  },
+  {
+   "text": "per",
+   "startMs": 9260,
+   "endMs": 9620
+  },
+  {
+   "text": "Short.",
+   "startMs": 9620,
+   "endMs": 9880
+  }
+ ],
+ "tempo": 1,
+ "edits": [],
+ "stats": {
+  "words": 27,
+  "speechMs": 9880,
+  "wpm": 164
+ }
+}

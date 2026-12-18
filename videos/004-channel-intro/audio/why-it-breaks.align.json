@@ -1,0 +1,162 @@
+{
+ "version": 1,
+ "source": "whisper",
+ "audioFile": "why-it-breaks.mp3",
+ "audioSha256": "a7e63e46ceb0f8fab31c54a3f736481868b88f22f48e2834f2de6f2744e65fd2",
+ "textSha256": "7402ebdc858aff0ad0cde3d2574cf6832fa85682342fa24c1411d4e209aa5d12",
+ "spokenText": "One, the why. Why does your trigger crash on a data load? A query inside a loop. Query one hundred and one, and it fails. Learn why things break. A query inside a loop. A query inside a loop.",
+ "words": [
+  {
+   "text": "One:",
+   "startMs": 0,
+   "endMs": 220
+  },
+  {
+   "text": "the",
+   "startMs": 520,
+   "endMs": 660
+  },
+  {
+   "text": "why.",
+   "startMs": 660,
+   "endMs": 940
+  },
+  {
+   "text": "Why",
+   "startMs": 1240,
+   "endMs": 1460
+  },
+  {
+   "text": "does",
+   "startMs": 1460,
+   "endMs": 1600
+  },
+  {
+   "text": "your",
+   "startMs": 1600,
+   "endMs": 1760
+  },
+  {
+   "text": "trigger",
+   "startMs": 1760,
+   "endMs": 2040
+  },
+  {
+   "text": "crash",
+   "startMs": 2040,
+   "endMs": 2360
+  },
+  {
+   "text": "on",
+   "startMs": 2360,
+   "endMs": 2700
+  },
+  {
+   "text": "a",
+   "startMs": 2700,
+   "endMs": 2780
+  },
+  {
+   "text": "data",
+   "startMs": 2780,
+   "endMs": 2920
+  },
+  {
+   "text": "load?",
+   "startMs": 2920,
+   "endMs": 3320
+  },
+  {
+   "text": "A",
+   "startMs": 3580,
+   "endMs": 3600
+  },
+  {
+   "text": "query",
+   "startMs": 3600,
+   "endMs": 3860
+  },
+  {
+   "text": "inside",
+   "startMs": 3860,
+   "endMs": 4320
+  },
+  {
+   "text": "a",
+   "startMs": 4320,
+   "endMs": 4580
+  },
+  {
+   "text": "loop.",
+   "startMs": 4580,
+   "endMs": 4800
+  },
+  {
+   "text": "Query",
+   "startMs": 5100,
+   "endMs": 5300
+  },
+  {
+   "text": "one",
+   "startMs": 5300,
+   "endMs": 5620
+  },
+  {
+   "text": "hundred",
+   "startMs": 5620,
+   "endMs": 5880
+  },
+  {
+   "text": "and",
+   "startMs": 5880,
+   "endMs": 6000
+  },
+  {
+   "text": "one,",
+   "startMs": 6000,
+   "endMs": 6220
+  },
+  {
+   "text": "and",
+   "startMs": 6580,
+   "endMs": 6680
+  },
+  {
+   "text": "it",
+   "startMs": 6680,
+   "endMs": 6760
+  },
+  {
+   "text": "fails.",
+   "startMs": 6760,
+   "endMs": 7060
+  },
+  {
+   "text": "Learn",
+   "startMs": 7560,
+   "endMs": 7720
+  },
+  {
+   "text": "why",
+   "startMs": 7720,
+   "endMs": 8120
+  },
+  {
+   "text": "things",
+   "startMs": 8120,
+   "endMs": 8460
+  },
+  {
+   "text": "break.",
+   "startMs": 8460,
+   "endMs": 8820
+  }
+ ],
+ "tempo": 1,
+ "edits": [],
+ "stats": {
+  "words": 29,
+  "speechMs": 8820,
+  "wpm": 197
+ }
+}

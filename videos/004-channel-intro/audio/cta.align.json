@@ -1,0 +1,92 @@
+{
+ "version": 1,
+ "source": "whisper",
+ "audioFile": "cta.mp3",
+ "audioSha256": "1da724851cf450e29a0004c1b2ee35e172a437c98343f798658ddb00d9aaf363",
+ "textSha256": "df759e73d5ce3fc80de0a229ec352bc20704d548a1a96bad9682a95a4a770e7b",
+ "spokenText": "Subscribe on YouTube, follow on Instagram, and let's get you hired. Salesforce simplified. Career amplified. Subscribe on YouTube, follow on Instagram, and let's get you hired. Subscribe on YouTube, follow on Instagram, and let's get you hired.",
+ "words": [
+  {
+   "text": "Subscribe",
+   "startMs": 0,
+   "endMs": 300
+  },
+  {
+   "text": "on",
+   "startMs": 300,
+   "endMs": 640
+  },
+  {
+   "text": "YouTube,",
+   "startMs": 640,
+   "endMs": 1000
+  },
+  {
+   "text": "follow",
+   "startMs": 1360,
+   "endMs": 1500
+  },
+  {
+   "text": "on",
+   "startMs": 1500,
+   "endMs": 1740
+  },
+  {
+   "text": "Instagram,",
+   "startMs": 1740,
+   "endMs": 2120
+  },
+  {
+   "text": "and",
+   "startMs": 2560,
+   "endMs": 2680
+  },
+  {
+   "text": "let's",
+   "startMs": 2680,
+   "endMs": 3080
+  },
+  {
+   "text": "get",
+   "startMs": 3080,
+   "endMs": 3180
+  },
+  {
+   "text": "you",
+   "startMs": 3180,
+   "endMs": 3360
+  },
+  {
+   "text": "hired.",
+   "startMs": 3360,
+   "endMs": 3700
+  },
+  {
+   "text": "Salesforce",
+   "startMs": 4080,
+   "endMs": 4460
+  },
+  {
+   "text": "simplified.",
+   "startMs": 4460,
+   "endMs": 4980
+  },
+  {
+   "text": "Career",
+   "startMs": 5440,
+   "endMs": 5600
+  },
+  {
+   "text": "amplified.",
+   "startMs": 5600,
+   "endMs": 6240
+  }
+ ],
+ "tempo": 1,
+ "edits": [],
+ "stats": {
+  "words": 15,
+  "speechMs": 6240,
+  "wpm": 144
+ }
+}

@@ -1,0 +1,22 @@
+{
+  "hook": {
+    "hash": "f74a5f506f4d6585",
+    "size": 275062
+  },
+  "question": {
+    "hash": "3b7e22d72b39411e",
+    "size": 750502
+  },
+  "example": {
+    "hash": "3913712a76f8717a",
+    "size": 516022
+  },
+  "availability": {
+    "hash": "cfd37333d7d0ee3e",
+    "size": 527062
+  },
+  "cta": {
+    "hash": "25ed3a1c97cb7b9f",
+    "size": 196822
+  }
+}

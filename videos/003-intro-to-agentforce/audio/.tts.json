@@ -1,0 +1,37 @@
+{
+  "hook": {
+    "hash": "caf92c76d50f731d",
+    "size": 62318,
+    "file": "hook.mp3"
+  },
+  "what": {
+    "hash": "1361747f57319568",
+    "size": 94501,
+    "file": "what.mp3"
+  },
+  "anatomy": {
+    "hash": "f6ced0e904d23b6d",
+    "size": 177675,
+    "file": "anatomy.mp3"
+  },
+  "demo": {
+    "hash": "0fe839cf5f8e349b",
+    "size": 121251,
+    "file": "demo.mp3"
+  },
+  "trust": {
+    "hash": "74b1638a642fa058",
+    "size": 86978,
+    "file": "trust.mp3"
+  },
+  "start": {
+    "hash": "60eec553e5a1e528",
+    "size": 102025,
+    "file": "start.mp3"
+  },
+  "cta": {
+    "hash": "2e63a918af6e2c93",
+    "size": 40585,
+    "file": "cta.mp3"
+  }
+}

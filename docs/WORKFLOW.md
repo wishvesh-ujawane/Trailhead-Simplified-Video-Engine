@@ -59,8 +59,8 @@ $env:PYTHONIOENCODING = "utf-8"    # Whisper/yt-dlp output on this console
 
 9. **Definition of done** (AGENTS.md section 5): run `npm run lint`, `npm test` and `npm run validate`,
    render and watch once on a phone, then tick every box in `script.md`.
-10. **Commit** by explicit path (`video.json`, `script.md`, `audio/sfx/*`, music). Write the message
-    to a file and use `git commit -F`. Draft voice files are not committed.
+10. **Commit** by explicit path (`video.json`, `script.md`, `audio/sfx/*`, music, and the voice files with
+    `audio/.tts.json` and `*.align.json`). Write the message to a file and use `git commit -F`.
 
 ---
 
@@ -110,6 +110,7 @@ $env:PYTHONIOENCODING = "utf-8"    # Whisper/yt-dlp output on this console
 | 2026-12-18 | Metrics will be committed once the repo is **private** | The repo is public today |
 | 2026-12-18 | Channel voice **Viraj** (`FmBhnvP58BK0vz65OOj7`, "Energetic, Clear Narrator") on `eleven_v4`, no `language_code` (auto) | Your pick from an 8-sample Hinglish bake-off (Ishaan, Ani, Raju, Viraj × "hi"/auto) |
 | 2026-12-18 | `.venv` kept (Whisper is used by `npm run align`); hidden from VS Code's explorer, search and watcher via `.vscode/settings.json` | It was already git-ignored; the noise came from VS Code indexing its ~27,800 files |
+| 2026-12-19 | Generated voice files are **committed** with `.tts.json` and `.align.json` | Your call: ElevenLabs is the published voice; regenerating costs credits and changes the take |
 | 2026-12-18 | Word timings: ElevenLabs `/with-timestamps` (character timings → words), pauses and tempo shaped with one edit list applied to audio **and** timings; local Whisper for recordings | Exact captions and cues without paid speech recognition; v4 has no SSML breaks |
 
 ---
@@ -171,5 +172,5 @@ section 6).
 - [ ] Re-render 001 and 002 with `--force` so they get the loudness mastering.
 - [ ] Upload `out/brand/` (profile picture, banner, watermark) in YouTube Studio > Customisation > Branding.
 - [x] Commit the work so far (4f401df, 15a065b, 4297d02 on 2026-12-18; ad849b6, 2e84b12, 8b6b118 later the same day;
-      voice drafts stay uncommitted).
+      Phase 1 7419b4b; voice files of 001-004 committed 2026-12-19).
 - [x] Push to `origin` (2026-12-18, up to 8b6b118).

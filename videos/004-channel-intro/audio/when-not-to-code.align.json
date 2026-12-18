@@ -1,0 +1,162 @@
+{
+ "version": 1,
+ "source": "whisper",
+ "audioFile": "when-not-to-code.mp3",
+ "audioSha256": "68cfe38a7e0eb97877bfc0f73bc7cd02d470410189cdd3634c6fc9ac29f0d336",
+ "textSha256": "1fa5e1215420f156ba208c98d12a8be4b07e6613b118f564a6edaa62c39de1d0",
+ "spokenText": "Number two is a trap. Interviewer says, a deal closes, create a task. You start writing Apex? Wrong move. That's one Flow, three elements. Flow first, Apex when needed. Okay, then need it. Good.",
+ "words": [
+  {
+   "text": "Number",
+   "startMs": 0,
+   "endMs": 220
+  },
+  {
+   "text": "two",
+   "startMs": 220,
+   "endMs": 560
+  },
+  {
+   "text": "is",
+   "startMs": 560,
+   "endMs": 780
+  },
+  {
+   "text": "a",
+   "startMs": 780,
+   "endMs": 900
+  },
+  {
+   "text": "trap.",
+   "startMs": 900,
+   "endMs": 1200
+  },
+  {
+   "text": "Interviewer",
+   "startMs": 1620,
+   "endMs": 2020
+  },
+  {
+   "text": "says:",
+   "startMs": 2020,
+   "endMs": 2240
+  },
+  {
+   "text": "a",
+   "startMs": 2600,
+   "endMs": 2640
+  },
+  {
+   "text": "deal",
+   "startMs": 2640,
+   "endMs": 2860
+  },
+  {
+   "text": "closes,",
+   "startMs": 2860,
+   "endMs": 3300
+  },
+  {
+   "text": "create",
+   "startMs": 3660,
+   "endMs": 3900
+  },
+  {
+   "text": "a",
+   "startMs": 3900,
+   "endMs": 4060
+  },
+  {
+   "text": "task.",
+   "startMs": 4060,
+   "endMs": 4280
+  },
+  {
+   "text": "You",
+   "startMs": 4700,
+   "endMs": 4760
+  },
+  {
+   "text": "start",
+   "startMs": 4760,
+   "endMs": 4960
+  },
+  {
+   "text": "writing",
+   "startMs": 4960,
+   "endMs": 5220
+  },
+  {
+   "text": "Apex?",
+   "startMs": 5220,
+   "endMs": 5520
+  },
+  {
+   "text": "Wrong",
+   "startMs": 6060,
+   "endMs": 6320
+  },
+  {
+   "text": "move.",
+   "startMs": 6320,
+   "endMs": 6640
+  },
+  {
+   "text": "That's",
+   "startMs": 7020,
+   "endMs": 7220
+  },
+  {
+   "text": "one",
+   "startMs": 7220,
+   "endMs": 7440
+  },
+  {
+   "text": "Flow,",
+   "startMs": 7440,
+   "endMs": 7740
+  },
+  {
+   "text": "three",
+   "startMs": 8000,
+   "endMs": 8240
+  },
+  {
+   "text": "elements.",
+   "startMs": 8240,
+   "endMs": 8520
+  },
+  {
+   "text": "Flow",
+   "startMs": 8940,
+   "endMs": 9140
+  },
+  {
+   "text": "first,",
+   "startMs": 9140,
+   "endMs": 9500
+  },
+  {
+   "text": "Apex",
+   "startMs": 9840,
+   "endMs": 10060
+  },
+  {
+   "text": "when",
+   "startMs": 10060,
+   "endMs": 10400
+  },
+  {
+   "text": "needed.",
+   "startMs": 10400,
+   "endMs": 10640
+  }
+ ],
+ "tempo": 1,
+ "edits": [],
+ "stats": {
+  "words": 29,
+  "speechMs": 10640,
+  "wpm": 164
+ }
+}

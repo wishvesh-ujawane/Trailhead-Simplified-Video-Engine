@@ -1,0 +1,32 @@
+{
+  "hook": {
+    "hash": "77bd9ad90654df1f",
+    "size": 42284,
+    "file": "hook.mp3"
+  },
+  "bridge": {
+    "hash": "23367b12b72b54e1",
+    "size": 56492,
+    "file": "bridge.mp3"
+  },
+  "why-it-breaks": {
+    "hash": "b5b0b073be7f4f8e",
+    "size": 73964,
+    "file": "why-it-breaks.mp3"
+  },
+  "when-not-to-code": {
+    "hash": "6db98d450daa00b3",
+    "size": 88556,
+    "file": "when-not-to-code.mp3"
+  },
+  "answer-like-you-built-it": {
+    "hash": "7ea82fbd598a5d49",
+    "size": 82412,
+    "file": "answer-like-you-built-it.mp3"
+  },
+  "cta": {
+    "hash": "b8c771bbc99d96a5",
+    "size": 54572,
+    "file": "cta.mp3"
+  }
+}

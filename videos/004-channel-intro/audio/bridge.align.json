@@ -1,0 +1,112 @@
+{
+ "version": 1,
+ "source": "whisper",
+ "audioFile": "bridge.mp3",
+ "audioSha256": "5fcdd4e65cffa8c2078481db26b459b817a24af147681a07d384ff97e48cc1ec",
+ "textSha256": "6b49c06fe3e052ff1fecead187bda44d9d94a47f85ce8f55ce798c8f066bffff",
+ "spokenText": "Most advice says earn more badges. But interviewers ask what you'd do. Here are three things they really test. Most advice says earn more badges. Most advice says earn more badges. But interviewers ask what you'd do.",
+ "words": [
+  {
+   "text": "Most",
+   "startMs": 0,
+   "endMs": 260
+  },
+  {
+   "text": "advice",
+   "startMs": 260,
+   "endMs": 440
+  },
+  {
+   "text": "says:",
+   "startMs": 440,
+   "endMs": 900
+  },
+  {
+   "text": "earn",
+   "startMs": 900,
+   "endMs": 1460
+  },
+  {
+   "text": "more",
+   "startMs": 1460,
+   "endMs": 1760
+  },
+  {
+   "text": "badges.",
+   "startMs": 1760,
+   "endMs": 2060
+  },
+  {
+   "text": "But",
+   "startMs": 2680,
+   "endMs": 2680
+  },
+  {
+   "text": "interviewers",
+   "startMs": 2680,
+   "endMs": 3300
+  },
+  {
+   "text": "ask",
+   "startMs": 3300,
+   "endMs": 3520
+  },
+  {
+   "text": "what",
+   "startMs": 3520,
+   "endMs": 3860
+  },
+  {
+   "text": "you'd",
+   "startMs": 3860,
+   "endMs": 4300
+  },
+  {
+   "text": "do.",
+   "startMs": 4300,
+   "endMs": 4460
+  },
+  {
+   "text": "Here",
+   "startMs": 4780,
+   "endMs": 4800
+  },
+  {
+   "text": "are",
+   "startMs": 4800,
+   "endMs": 4960
+  },
+  {
+   "text": "three",
+   "startMs": 4960,
+   "endMs": 5240
+  },
+  {
+   "text": "things",
+   "startMs": 5240,
+   "endMs": 5680
+  },
+  {
+   "text": "they",
+   "startMs": 5680,
+   "endMs": 5880
+  },
+  {
+   "text": "really",
+   "startMs": 5880,
+   "endMs": 6180
+  },
+  {
+   "text": "test.",
+   "startMs": 6180,
+   "endMs": 6580
+  }
+ ],
+ "tempo": 1,
+ "edits": [],
+ "stats": {
+  "words": 19,
+  "speechMs": 6580,
+  "wpm": 173
+ }
+}
