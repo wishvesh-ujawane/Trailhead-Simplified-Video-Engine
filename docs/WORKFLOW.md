@@ -112,6 +112,7 @@ $env:PYTHONIOENCODING = "utf-8"    # Whisper/yt-dlp output on this console
 | 2026-12-18 | `.venv` kept (Whisper is used by `npm run align`); hidden from VS Code's explorer, search and watcher via `.vscode/settings.json` | It was already git-ignored; the noise came from VS Code indexing its ~27,800 files |
 | 2026-12-19 | Generated voice files are **committed** with `.tts.json` and `.align.json` | Your call: ElevenLabs is the published voice; regenerating costs credits and changes the take |
 | 2026-12-19 | First Hinglish video **005 "Future vs Queueable"** built as the Phase 1 test (facts from the Apex Developer Guide) | Your go-ahead; tests word timings, pauses, karaoke captions and loudness end to end |
+| 2026-12-19 | **Phase 1 accepted.** Pace of about 150-155 wpm (Viraj, -10% max slow-down) is fine; 005's last two "Queueable"s use the scene lexicon "Q-able" | You reviewed 005 ("the video is fine") |
 | 2026-12-18 | Word timings: ElevenLabs `/with-timestamps` (character timings → words), pauses and tempo shaped with one edit list applied to audio **and** timings; local Whisper for recordings | Exact captions and cues without paid speech recognition; v4 has no SSML breaks |
 
 ---
@@ -164,9 +165,8 @@ section 6).
       skips the quota check with a warning; check the remaining characters on elevenlabs.io instead.
 - [x] Channel voice picked: **Viraj (auto)** from `out/voice-bakeoff/`, set in `project.json`.
 - [x] Create the Hinglish sample video: **005 "Future vs Queueable"** (47.9 s, Viraj). Watch it on a phone.
-- [ ] **Pace:** Viraj's Hinglish lands at 150-164 wpm after the maximum -10% slow-down (target 130-150). Choose:
-      accept ~155 wpm, allow up to -15% slow-down, lengthen pauses (e.g. sentence 0.6 s, comma 0.3 s), or write
-      about 10% fewer words per scene.
+- [x] **Pace:** Viraj's Hinglish lands at 150-164 wpm after the maximum -10% slow-down (target 130-150). You
+      accepted 005 as it is (2026-12-19), so the current settings stay; the voice step keeps printing a warning above 150.
 - [ ] Listen to the music and voice alternatives (`references/audio-library/music-freepd-cc0/`,
       `references/voice-samples/`) and swap if preferred.
 - [ ] Decide whether the signature intro line moves **after** the first 3 seconds (STYLE.md) or stays
