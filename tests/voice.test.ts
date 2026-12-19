@@ -1,4 +1,4 @@
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import {
@@ -268,5 +268,11 @@ describe("generateVoiceovers (dry run)", () => {
     const result = await generateVoiceovers(slug, { dryRun: true });
     expect(result.planned).toEqual(["changed"]);
     expect(result.kept).toEqual(["recorded (recorded audio kept)", "current (up to date)"]);
+
+    // A pronunciation fix on one scene re-voices only that scene.
+    const raw = JSON.parse(readFileSync(path.join(dir, "video.json"), "utf8"));
+    raw.scenes[1].lexicon = { generated: "jenerated" };
+    writeFileSync(path.join(dir, "video.json"), JSON.stringify(raw));
+    expect((await generateVoiceovers(slug, { dryRun: true })).planned).toEqual(["current", "changed"]);
   });
 });

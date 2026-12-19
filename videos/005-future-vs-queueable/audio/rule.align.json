@@ -2,9 +2,9 @@
  "version": 1,
  "source": "elevenlabs",
  "audioFile": "rule.mp3",
- "audioSha256": "12d15adad851b95c0307629ab52178c15c4e07ccc79aae44745ed5e6c9c424fc",
+ "audioSha256": "fa960eb4673cb59aa7fc2f2c60437051c4a39fa9cf4e0b1901f933fa87439dab",
  "textSha256": "0f96b21a06ec1a59ab49cde0b8b0af973b7572bcd2ea83f4d466c4391b5b3609",
- "spokenText": "Aur sabse badi baat: Salesforce ab khud Queueable recommend karta hai. Naya async code likh rahe ho? Queueable se shuru karo.",
+ "spokenText": "Aur sabse badi baat: Salesforce ab khud Q-able recommend karta hai. Naya async code likh rahe ho? Q-able se shuru karo.",
  "words": [
   {
    "text": "Aur",
@@ -14,7 +14,7 @@
   {
    "text": "sabse",
    "startMs": 356,
-   "endMs": 667
+   "endMs": 622
   },
   {
    "text": "badi",
@@ -24,115 +24,110 @@
   {
    "text": "baat:",
    "startMs": 933,
-   "endMs": 1089
+   "endMs": 1189
   },
   {
    "text": "Salesforce",
-   "startMs": 1589,
+   "startMs": 1567,
    "endMs": 2400
   },
   {
    "text": "ab",
-   "startMs": 2489,
+   "startMs": 2533,
    "endMs": 2667
   },
   {
    "text": "khud",
    "startMs": 2756,
-   "endMs": 3011
+   "endMs": 3022
   },
   {
    "text": "Queueable",
-   "startMs": 3122,
-   "endMs": 3733
+   "startMs": 3111,
+   "endMs": 3467
   },
   {
    "text": "recommend",
-   "startMs": 3822,
-   "endMs": 4178
+   "startMs": 3644,
+   "endMs": 3822
   },
   {
    "text": "karta",
-   "startMs": 4222,
-   "endMs": 4489
+   "startMs": 3911,
+   "endMs": 4178
   },
   {
    "text": "hai.",
    "startMs": 4533,
-   "endMs": 4611
+   "endMs": 4889
   },
   {
    "text": "Naya",
-   "startMs": 5061,
-   "endMs": 5350
+   "startMs": 5339,
+   "endMs": 5605
   },
   {
    "text": "async",
-   "startMs": 5394,
-   "endMs": 5750
+   "startMs": 5783,
+   "endMs": 5961
   },
   {
    "text": "code",
-   "startMs": 5794,
-   "endMs": 5927
+   "startMs": 6050,
+   "endMs": 6139
   },
   {
    "text": "likh",
-   "startMs": 5972,
-   "endMs": 6105
+   "startMs": 6228,
+   "endMs": 6361
   },
   {
    "text": "rahe",
-   "startMs": 6150,
-   "endMs": 6283
+   "startMs": 6405,
+   "endMs": 6539
   },
   {
    "text": "ho?",
-   "startMs": 6327,
-   "endMs": 6450
+   "startMs": 6583,
+   "endMs": 6728
   },
   {
    "text": "Queueable",
-   "startMs": 6900,
-   "endMs": 7555
+   "startMs": 7161,
+   "endMs": 7561
   },
   {
    "text": "se",
-   "startMs": 7600,
-   "endMs": 7689
+   "startMs": 7650,
+   "endMs": 7739
   },
   {
    "text": "shuru",
-   "startMs": 7733,
-   "endMs": 7911
+   "startMs": 7783,
+   "endMs": 8005
   },
   {
    "text": "karo.",
-   "startMs": 7955,
-   "endMs": 8133
+   "startMs": 8050,
+   "endMs": 8228
   }
  ],
  "tempo": 0.9,
  "edits": [
   {
-   "atMs": 4836,
-   "deltaMs": -117,
-   "reason": "trim-pause"
+   "atMs": 4978,
+   "deltaMs": 272,
+   "reason": "sentence-pause"
   },
   {
-   "atMs": 6792,
-   "deltaMs": -61,
-   "reason": "trim-pause"
-  },
-  {
-   "atMs": 8431,
-   "deltaMs": -480.8417737465352,
+   "atMs": 8076,
+   "deltaMs": -458.51751070798673,
    "reason": "tail"
   }
  ],
  "stats": {
   "words": 21,
-  "speechMs": 8133,
-  "wpm": 155
+  "speechMs": 8228,
+  "wpm": 153
  }
 }

@@ -60,6 +60,7 @@
     {
       "type": "bullets",
       "id": "rule",
+      "lexicon": { "Queueable": "Q-able" },
       "step": "3 / 3",
       "heading": "Rule yaad rakho",
       "items": ["Naya async code? Queueable", "Monitoring ya chaining? Queueable", "Purana @future code? Dheere se migrate"],

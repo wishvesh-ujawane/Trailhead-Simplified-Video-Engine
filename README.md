@@ -145,7 +145,10 @@ keeps its voice settings exactly as written. VS Code autocompletes it from `sche
     (steady; also uses `style` and `speed`). `languageCode` (e.g. `"hi"`) enforces a language. Lower
     `stability` = more emotion. With v3/v4 you can direct the delivery with audio tags in the voiceover,
     e.g. `"[excited] Try it free!"`. Tags are never shown in captions. `lexicon` fixes pronunciation for
-    both providers; captions still show the original spelling.
+    both providers; captions still show the original spelling. A scene can add its own `lexicon` (e.g.
+    `{ "Queueable": "Q-able" }`) to fix one mispronounced scene without re-voicing the others. To find the
+    right spelling by ear: `npm run voice -- 005 --try rule --word Queueable --as "Q-able|Kyoo-able"` writes one
+    clip per spelling to `out/pronunciation/`.
   - Each ElevenLabs clip comes with **word timings** (`audio/<scene-id>.align.json`) and is shaped to
     `pace`: 130-150 wpm, about 0.45 s after each sentence, at least 0.2 s after commas, no pause over 0.7 s,
     and at most ±10% tempo. The audio and the word timings get the same edits, so they stay in sync.
@@ -176,6 +179,7 @@ keeps its voice settings exactly as written. VS Code autocompletes it from `sche
 | `npm run validate [-- <video>]` | Check content, assets, audio and duration |
 | `npm run voice -- <video>` / `-- --all` | Voiceovers with word timings and pace shaping (ElevenLabs) or Windows drafts (`--force`, `--dry-run`, `--voices`, `--bakeoff`) |
 | `npm run align -- <video>` / `-- --all` | Word timings for recordings and older drafts with local Whisper (`--force`, `--model`) |
+| `npm run voice -- <video> --try <scene> --word W --as "a\|b"` | Voice one scene with several spellings of a word, to fix pronunciation by ear (then set the scene's `lexicon`) |
 | `npm run spend` | Paid API usage this month vs the budget in `project.json` |
 | `npm run dev` | Open Remotion Studio |
 | `npm run render -- <video>` | Render one video (`--force`, `--concurrency N`) |

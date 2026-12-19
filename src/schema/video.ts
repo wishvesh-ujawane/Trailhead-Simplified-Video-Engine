@@ -118,6 +118,10 @@ const sceneBase = {
     .optional()
     .describe("Progress chip shown in the header while this scene plays, e.g. '1 / 3'."),
   sfx: z.array(sfxCue).max(6).default([]).describe("Sound effects played during this scene."),
+  lexicon: z
+    .record(z.string(), z.string())
+    .optional()
+    .describe("Pronunciation fixes for this scene only, over voice.lexicon (e.g. one mispronounced word). Captions keep the original spelling."),
 };
 
 const cue = z

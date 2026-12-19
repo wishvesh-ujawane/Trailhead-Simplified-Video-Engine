@@ -101,7 +101,7 @@ export const effectivePace = (pace: Pace, maxPauseSeconds: number | undefined): 
         commaPauseSeconds: Math.min(pace.commaPauseSeconds, maxPauseSeconds),
       };
 
-type Job = { id: string; voiceover: string; spoken: SpokenText; out: string; hash: string };
+type Job = { id: string; voiceover: string; lexicon: Record<string, string>; spoken: SpokenText; out: string; hash: string };
 
 const runWindowsTts = (jobs: Job[], voice: VideoSpec["voice"]) => {
   if (process.platform !== "win32") {
@@ -112,7 +112,7 @@ const runWindowsTts = (jobs: Job[], voice: VideoSpec["voice"]) => {
     const jobsFile = path.join(tmp, "jobs.json");
     writeFileSync(
       jobsFile,
-      JSON.stringify(jobs.map(({ voiceover, out }) => ({ text: stripAudioTags(applyLexicon(voiceover, voice.lexicon)), out }))),
+      JSON.stringify(jobs.map(({ voiceover, lexicon, out }) => ({ text: stripAudioTags(applyLexicon(voiceover, lexicon)), out }))),
       "utf8",
     );
     const result = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", PS_SCRIPT], {
@@ -203,11 +203,14 @@ export const generateVoiceovers = async (slug: string, { force = false, dryRun =
   const manifest: Manifest = existsSync(manifestFile) ? (JSON.parse(readFileSync(manifestFile, "utf8")) as Manifest) : {};
 
   const voiced = video.spec.scenes.filter((s): s is typeof s & { voiceover: string } => Boolean(s.voiceover));
+  // A scene's own lexicon refines the video's, so a fix for one scene never re-voices the others.
+  const lexiconOf = (scene: (typeof voiced)[number]) => (scene.lexicon ? { ...voice.lexicon, ...scene.lexicon } : voice.lexicon);
   const jobs: Job[] = [];
   const kept: string[] = [];
   for (const scene of voiced) {
-    const spoken = buildSpokenText(scene.voiceover, voice.lexicon);
-    const hash = eleven ? voiceHash(spoken.text, voice, pace) : legacyHash(scene.voiceover, voice);
+    const lexicon = lexiconOf(scene);
+    const spoken = buildSpokenText(scene.voiceover, lexicon);
+    const hash = eleven ? voiceHash(spoken.text, voice, pace) : legacyHash(scene.voiceover, { ...voice, lexicon });
     const existing = findSceneAudioFiles(slug, scene.id);
     const generated = manifest[scene.id];
     // A file we did not generate (or that was replaced since) is a human recording: never overwrite it.
@@ -227,12 +230,12 @@ export const generateVoiceovers = async (slug: string, { force = false, dryRun =
         continue;
       }
       // Drafts made before word timings existed are kept until --force (regenerating costs credits).
-      if (eleven && generated?.version === undefined && generated?.hash === legacyHash(scene.voiceover, voice)) {
+      if (eleven && generated?.version === undefined && generated?.hash === legacyHash(scene.voiceover, { ...voice, lexicon })) {
         kept.push(`${scene.id} (legacy draft without word timings: 'npm run align' or --force)`);
         continue;
       }
     }
-    jobs.push({ id: scene.id, voiceover: scene.voiceover, spoken, out: path.join(dir, `${scene.id}${extension}`), hash });
+    jobs.push({ id: scene.id, voiceover: scene.voiceover, lexicon, spoken, out: path.join(dir, `${scene.id}${extension}`), hash });
   }
 
   const characters = jobs.reduce((n, j) => n + j.spoken.text.length, 0);
@@ -256,7 +259,7 @@ export const generateVoiceovers = async (slug: string, { force = false, dryRun =
   if (eleven) {
     await charactersLeftCheck(characters);
     const order = voiced.map((s) => s.id);
-    const spokenById = new Map(voiced.map((s) => [s.id, buildSpokenText(s.voiceover, voice.lexicon).text]));
+    const spokenById = new Map(voiced.map((s) => [s.id, buildSpokenText(s.voiceover, lexiconOf(s)).text]));
     for (const job of jobs) {
       const i = order.indexOf(job.id);
       // Work on a temporary file: if anything fails, no half-made clip is left that looks like a recording.
@@ -292,6 +295,34 @@ export const generateVoiceovers = async (slug: string, { force = false, dryRun =
   }
 
   return { generated: jobs.map((j) => j.id), kept, planned: [] as string[], characters, notes };
+};
+
+// ---------------------------------------------------------------------------
+// Pronunciation trial: one scene voiced with several spellings of a word, to pick the fix by ear.
+
+export const tryPronunciations = async (slug: string, sceneId: string, word: string, spellings: string[]) => {
+  const spec = loadVideo(slug).spec;
+  if (!spec) throw new Error(`${slug} is invalid. Run 'npm run validate -- ${slug}'.`);
+  const scene = spec.scenes.find((s) => s.id === sceneId);
+  if (!scene?.voiceover) throw new Error(`Scene '${sceneId}' has no voiceover.`);
+  const eleven = spec.voice.provider === "elevenlabs" ? spec.voice.elevenlabs : undefined;
+  if (!eleven) throw new Error("Pronunciation trials need voice.provider 'elevenlabs'.");
+  const pace = effectivePace(spec.pace, spec.voice.maxPauseSeconds);
+  const base = { ...spec.voice.lexicon, ...scene.lexicon };
+  const variants = [word, ...spellings];
+  const texts = variants.map((say) => buildSpokenText(scene.voiceover!, { ...base, [word]: say }));
+  await charactersLeftCheck(texts.reduce((n, t) => n + t.text.length, 0));
+  const outDir = path.join(ROOT, "out", "pronunciation", `${slug}-${sceneId}`);
+  mkdirSync(outDir, { recursive: true });
+  const lines: string[] = [];
+  for (const [i, spoken] of texts.entries()) {
+    const label = i === 0 ? "as-written" : variants[i].replace(/[^a-z0-9]+/gi, "-").toLowerCase();
+    const file = path.join(outDir, `${i + 1}-${label}.mp3`);
+    await generateElevenLabsClip(file, scene.voiceover, spoken, eleven, pace);
+    lines.push(`${path.basename(file)}  ${word} -> "${variants[i]}"  ${spoken.text}`);
+  }
+  writeFileSync(path.join(outDir, "index.txt"), `${lines.join("\n")}\n`);
+  return { outDir, lines };
 };
 
 // ---------------------------------------------------------------------------

@@ -14,7 +14,7 @@ import { renderVideos } from "./render.ts";
 import { sync } from "./sync.ts";
 import { validateVideo } from "./validate.ts";
 import { listSlugs, resolveSlugs } from "./videos.ts";
-import { generateVoiceovers, listWindowsVoices, runBakeoff } from "./voice.ts";
+import { generateVoiceovers, listWindowsVoices, runBakeoff, tryPronunciations } from "./voice.ts";
 
 const HELP = `Trailhead Simplified video engine
 
@@ -23,6 +23,7 @@ const HELP = `Trailhead Simplified video engine
   npm run validate [-- <video>]    Check content, assets and timing (all videos by default)
   npm run voice -- <video>|--all   Voiceovers with word timings (ElevenLabs) or Windows drafts
                                    [--force] [--dry-run] [--voices] [--bakeoff]
+                                   --try <scene> --word W --as "a|b"  voice a scene with several spellings of W
   npm run align -- <video>|--all   Word timings for recordings/old drafts with local Whisper [--force] [--model M]
   npm run render -- <video>        Render MP4 + cover + SRT + post text     [--force] [--concurrency N]
   npm run render:all               Render every video (unchanged ones are skipped)
@@ -43,6 +44,9 @@ const main = async () => {
       force: { type: "boolean", default: false },
       voices: { type: "boolean", default: false },
       bakeoff: { type: "boolean", default: false },
+      try: { type: "string" },
+      word: { type: "string" },
+      as: { type: "string" },
       "dry-run": { type: "boolean", default: false },
       model: { type: "string" },
       concurrency: { type: "string" },
@@ -123,6 +127,14 @@ const main = async () => {
       if (values.bakeoff) {
         const dir = await runBakeoff();
         console.log(`Listen to the samples in ${path.relative(ROOT, dir)} (index.txt lists them).`);
+        return 0;
+      }
+      if (values.try) {
+        if (!values.word || !values.as) throw new Error('Usage: npm run voice -- <video> --try <scene-id> --word Queueable --as "Kyoo-able|Q-able"');
+        const [slug] = resolveSlugs(positionals, false);
+        const { outDir, lines } = await tryPronunciations(slug, values.try, values.word, values.as.split("|").map((s) => s.trim()).filter(Boolean));
+        lines.forEach((l) => console.log(`  ${l}`));
+        console.log(`Listen in ${path.relative(ROOT, outDir)}, then add the winner to the scene's "lexicon" in video.json.`);
         return 0;
       }
       for (const slug of resolveSlugs(positionals, values.all)) {

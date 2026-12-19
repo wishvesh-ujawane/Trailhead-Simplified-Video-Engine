@@ -388,6 +388,16 @@
                   ]
                 }
               },
+              "lexicon": {
+                "description": "Pronunciation fixes for this scene only, over voice.lexicon (e.g. one mispronounced word). Captions keep the original spelling.",
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
               "kicker": {
                 "type": "string",
                 "minLength": 1,
@@ -510,6 +520,16 @@
                   ]
                 }
               },
+              "lexicon": {
+                "description": "Pronunciation fixes for this scene only, over voice.lexicon (e.g. one mispronounced word). Captions keep the original spelling.",
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
               "pill": {
                 "type": "string",
                 "minLength": 1,
@@ -594,6 +614,16 @@
                   "required": [
                     "file"
                   ]
+                }
+              },
+              "lexicon": {
+                "description": "Pronunciation fixes for this scene only, over voice.lexicon (e.g. one mispronounced word). Captions keep the original spelling.",
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
                 }
               },
               "heading": {
@@ -685,6 +715,16 @@
                   "required": [
                     "file"
                   ]
+                }
+              },
+              "lexicon": {
+                "description": "Pronunciation fixes for this scene only, over voice.lexicon (e.g. one mispronounced word). Captions keep the original spelling.",
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
                 }
               },
               "heading": {
@@ -817,6 +857,16 @@
                   ]
                 }
               },
+              "lexicon": {
+                "description": "Pronunciation fixes for this scene only, over voice.lexicon (e.g. one mispronounced word). Captions keep the original spelling.",
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
               "title": {
                 "type": "string",
                 "minLength": 1,
@@ -934,6 +984,16 @@
                   ]
                 }
               },
+              "lexicon": {
+                "description": "Pronunciation fixes for this scene only, over voice.lexicon (e.g. one mispronounced word). Captions keep the original spelling.",
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
               "label": {
                 "default": "Interview Question",
                 "type": "string",
@@ -1034,6 +1094,16 @@
                   ]
                 }
               },
+              "lexicon": {
+                "description": "Pronunciation fixes for this scene only, over voice.lexicon (e.g. one mispronounced word). Captions keep the original spelling.",
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
               "title": {
                 "type": "string",
                 "minLength": 1,
@@ -1126,6 +1196,16 @@
                   "required": [
                     "file"
                   ]
+                }
+              },
+              "lexicon": {
+                "description": "Pronunciation fixes for this scene only, over voice.lexicon (e.g. one mispronounced word). Captions keep the original spelling.",
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
                 }
               },
               "heading": {
@@ -1270,6 +1350,16 @@
                   ]
                 }
               },
+              "lexicon": {
+                "description": "Pronunciation fixes for this scene only, over voice.lexicon (e.g. one mispronounced word). Captions keep the original spelling.",
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
               "agentName": {
                 "default": "Agentforce",
                 "type": "string",
@@ -1392,6 +1482,16 @@
                   "required": [
                     "file"
                   ]
+                }
+              },
+              "lexicon": {
+                "description": "Pronunciation fixes for this scene only, over voice.lexicon (e.g. one mispronounced word). Captions keep the original spelling.",
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
                 }
               },
               "headline": {
@@ -1526,6 +1626,16 @@
                   "required": [
                     "file"
                   ]
+                }
+              },
+              "lexicon": {
+                "description": "Pronunciation fixes for this scene only, over voice.lexicon (e.g. one mispronounced word). Captions keep the original spelling.",
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
                 }
               },
               "myth": {
@@ -1676,6 +1786,16 @@
                   ]
                 }
               },
+              "lexicon": {
+                "description": "Pronunciation fixes for this scene only, over voice.lexicon (e.g. one mispronounced word). Captions keep the original spelling.",
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
               "title": {
                 "type": "string",
                 "minLength": 1,
@@ -1824,6 +1944,16 @@
                   "required": [
                     "file"
                   ]
+                }
+              },
+              "lexicon": {
+                "description": "Pronunciation fixes for this scene only, over voice.lexicon (e.g. one mispronounced word). Captions keep the original spelling.",
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
                 }
               },
               "heading": {
@@ -2010,6 +2140,16 @@
                   "required": [
                     "file"
                   ]
+                }
+              },
+              "lexicon": {
+                "description": "Pronunciation fixes for this scene only, over voice.lexicon (e.g. one mispronounced word). Captions keep the original spelling.",
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
                 }
               },
               "before": {

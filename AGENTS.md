@@ -128,7 +128,7 @@ videos/<NNN-slug>/            NNN = 3-digit sequence, slug = kebab-case title
 | `npm run new -- "Title"` | Create `videos/<NNN-slug>/` with a starter `video.json` and `script.md` |
 | `npm run list` | Duration, voiceover coverage and render status of every video |
 | `npm run validate [-- <video>]` | Schema, assets, audio and duration checks (30-60 s target today) |
-| `npm run voice -- <video>` / `--all` | Voiceovers per `voice.provider`: ElevenLabs with word timings + pace shaping (default), or offline Windows TTS (`--force`, `--dry-run` shows what would be generated and the character cost, `--voices`, `--bakeoff`) |
+| `npm run voice -- <video>` / `--all` | Voiceovers per `voice.provider`: ElevenLabs with word timings + pace shaping (default), or offline Windows TTS (`--force`, `--dry-run` shows what would be generated and the character cost, `--voices`, `--bakeoff`; `--try <scene> --word W --as "a\|b"` voices one scene with several spellings, then put the winner in that scene's `lexicon`) |
 | `npm run align -- <video>` / `--all` | Word timings for recordings and older drafts with local Whisper (`--force`, `--model`) |
 | `npm run spend` | Paid API usage this month vs `budget.monthlyUsd`, and the ElevenLabs characters left |
 | `npm run dev` | Sync + Remotion Studio |
