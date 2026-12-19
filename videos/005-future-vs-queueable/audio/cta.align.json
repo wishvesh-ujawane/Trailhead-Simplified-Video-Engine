@@ -1,0 +1,98 @@
+{
+ "version": 1,
+ "source": "elevenlabs",
+ "audioFile": "cta.mp3",
+ "audioSha256": "c623dc6be3e5f3adc1a9ccd91056e04412f58c3a87ec9dc82af0dccd29efa2d5",
+ "textSha256": "d591aa60a56eb9c9772ec4f4ef96c2ab8566b5e0a9e5a86a0fc1cc22f5272455",
+ "spokenText": "Aise hi real project Salesforce tips ke liye, Subscribe karo aur Instagram pe follow karo.",
+ "words": [
+  {
+   "text": "Aise",
+   "startMs": 0,
+   "endMs": 267
+  },
+  {
+   "text": "hi",
+   "startMs": 356,
+   "endMs": 533
+  },
+  {
+   "text": "real",
+   "startMs": 622,
+   "endMs": 889
+  },
+  {
+   "text": "project",
+   "startMs": 1111,
+   "endMs": 1333
+  },
+  {
+   "text": "Salesforce",
+   "startMs": 1511,
+   "endMs": 1956
+  },
+  {
+   "text": "tips",
+   "startMs": 2089,
+   "endMs": 2222
+  },
+  {
+   "text": "ke",
+   "startMs": 2267,
+   "endMs": 2311
+  },
+  {
+   "text": "liye,",
+   "startMs": 2400,
+   "endMs": 2644
+  },
+  {
+   "text": "Subscribe",
+   "startMs": 2911,
+   "endMs": 3467
+  },
+  {
+   "text": "karo",
+   "startMs": 3511,
+   "endMs": 3756
+  },
+  {
+   "text": "aur",
+   "startMs": 3956,
+   "endMs": 4178
+  },
+  {
+   "text": "Instagram",
+   "startMs": 4444,
+   "endMs": 4711
+  },
+  {
+   "text": "pe",
+   "startMs": 4800,
+   "endMs": 4978
+  },
+  {
+   "text": "follow",
+   "startMs": 5111,
+   "endMs": 5244
+  },
+  {
+   "text": "karo.",
+   "startMs": 5333,
+   "endMs": 5478
+  }
+ ],
+ "tempo": 0.9,
+ "edits": [
+  {
+   "atMs": 5598,
+   "deltaMs": -295.24766943814484,
+   "reason": "tail"
+  }
+ ],
+ "stats": {
+  "words": 15,
+  "speechMs": 5478,
+  "wpm": 164
+ }
+}

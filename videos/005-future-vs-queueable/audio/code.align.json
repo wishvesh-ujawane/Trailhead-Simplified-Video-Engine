@@ -1,0 +1,168 @@
+{
+ "version": 1,
+ "source": "elevenlabs",
+ "audioFile": "code.mp3",
+ "audioSha256": "0c29cd9202d0ca6fea488428b5eaa056f493ab7d05d34f8e9ff9b39b5d8963e8",
+ "textSha256": "4ed220bf407e3783c24f54ad37a18a742c84f021e366bb2882cbbaa48e3c88ca",
+ "spokenText": "Queueable banana easy hai. Class Queueable interface implement karti hai, logic execute method mein jaata hai, aur System dot enqueue job se job start hota hai, job ID ke saath.",
+ "words": [
+  {
+   "text": "Queueable",
+   "startMs": 0,
+   "endMs": 400
+  },
+  {
+   "text": "banana",
+   "startMs": 600,
+   "endMs": 800
+  },
+  {
+   "text": "easy",
+   "startMs": 880,
+   "endMs": 1200
+  },
+  {
+   "text": "hai.",
+   "startMs": 1320,
+   "endMs": 1380
+  },
+  {
+   "text": "Class",
+   "startMs": 1830,
+   "endMs": 2170
+  },
+  {
+   "text": "Queueable",
+   "startMs": 2260,
+   "endMs": 2650
+  },
+  {
+   "text": "interface",
+   "startMs": 2890,
+   "endMs": 3130
+  },
+  {
+   "text": "implement",
+   "startMs": 3330,
+   "endMs": 3530
+  },
+  {
+   "text": "karti",
+   "startMs": 3610,
+   "endMs": 3850
+  },
+  {
+   "text": "hai,",
+   "startMs": 3930,
+   "endMs": 4030
+  },
+  {
+   "text": "logic",
+   "startMs": 4350,
+   "endMs": 4810
+  },
+  {
+   "text": "execute",
+   "startMs": 4890,
+   "endMs": 5370
+  },
+  {
+   "text": "method",
+   "startMs": 5450,
+   "endMs": 5690
+  },
+  {
+   "text": "mein",
+   "startMs": 5770,
+   "endMs": 5850
+  },
+  {
+   "text": "jaata",
+   "startMs": 5890,
+   "endMs": 6090
+  },
+  {
+   "text": "hai,",
+   "startMs": 6170,
+   "endMs": 6300
+  },
+  {
+   "text": "aur",
+   "startMs": 6650,
+   "endMs": 6810
+  },
+  {
+   "text": "System.enqueueJob",
+   "startMs": 6890,
+   "endMs": 8330
+  },
+  {
+   "text": "se",
+   "startMs": 8410,
+   "endMs": 8650
+  },
+  {
+   "text": "job",
+   "startMs": 8730,
+   "endMs": 8890
+  },
+  {
+   "text": "start",
+   "startMs": 8970,
+   "endMs": 9290
+  },
+  {
+   "text": "hota",
+   "startMs": 9370,
+   "endMs": 9530
+  },
+  {
+   "text": "hai,",
+   "startMs": 9730,
+   "endMs": 9930
+  },
+  {
+   "text": "job",
+   "startMs": 10130,
+   "endMs": 10290
+  },
+  {
+   "text": "ID",
+   "startMs": 10370,
+   "endMs": 10490
+  },
+  {
+   "text": "ke",
+   "startMs": 10530,
+   "endMs": 10610
+  },
+  {
+   "text": "saath.",
+   "startMs": 10690,
+   "endMs": 10810
+  }
+ ],
+ "tempo": 1,
+ "edits": [
+  {
+   "atMs": 1605,
+   "deltaMs": -150,
+   "reason": "trim-pause"
+  },
+  {
+   "atMs": 10120,
+   "deltaMs": 120,
+   "reason": "clause-pause"
+  },
+  {
+   "atMs": 10960,
+   "deltaMs": -325.9637188208617,
+   "reason": "tail"
+  }
+ ],
+ "stats": {
+  "words": 27,
+  "speechMs": 10810,
+  "wpm": 150
+ }
+}

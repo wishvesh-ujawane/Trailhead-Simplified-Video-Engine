@@ -1,0 +1,213 @@
+{
+ "version": 1,
+ "source": "elevenlabs",
+ "audioFile": "compare.mp3",
+ "audioSha256": "5b4818c5a8391418e141656ef04b914da000549861a44909da430fbd21612615",
+ "textSha256": "a12a49c8f0fbbff7d424f982ada1e67f630521f3b814665860063a633adb64ad",
+ "spokenText": "Future method sirf primitive parameters leta hai. Na job ID milta hai, na chaining. Queueable mein S objects bhi pass karo, job ID se monitor karo, aur ek job ke baad agla job chain karo.",
+ "words": [
+  {
+   "text": "Future",
+   "startMs": 0,
+   "endMs": 356
+  },
+  {
+   "text": "method",
+   "startMs": 444,
+   "endMs": 800
+  },
+  {
+   "text": "sirf",
+   "startMs": 889,
+   "endMs": 1111
+  },
+  {
+   "text": "primitive",
+   "startMs": 1267,
+   "endMs": 1689
+  },
+  {
+   "text": "parameters",
+   "startMs": 1956,
+   "endMs": 2222
+  },
+  {
+   "text": "leta",
+   "startMs": 2356,
+   "endMs": 2489
+  },
+  {
+   "text": "hai.",
+   "startMs": 2578,
+   "endMs": 2644
+  },
+  {
+   "text": "Na",
+   "startMs": 3094,
+   "endMs": 3317
+  },
+  {
+   "text": "job",
+   "startMs": 3406,
+   "endMs": 3583
+  },
+  {
+   "text": "ID",
+   "startMs": 3672,
+   "endMs": 3850
+  },
+  {
+   "text": "milta",
+   "startMs": 3939,
+   "endMs": 4206
+  },
+  {
+   "text": "hai,",
+   "startMs": 4294,
+   "endMs": 4494
+  },
+  {
+   "text": "na",
+   "startMs": 4694,
+   "endMs": 4894
+  },
+  {
+   "text": "chaining.",
+   "startMs": 4983,
+   "endMs": 5327
+  },
+  {
+   "text": "Queueable",
+   "startMs": 5777,
+   "endMs": 6222
+  },
+  {
+   "text": "mein",
+   "startMs": 6266,
+   "endMs": 6488
+  },
+  {
+   "text": "sObjects",
+   "startMs": 6622,
+   "endMs": 7200
+  },
+  {
+   "text": "bhi",
+   "startMs": 7288,
+   "endMs": 7377
+  },
+  {
+   "text": "pass",
+   "startMs": 7466,
+   "endMs": 7922
+  },
+  {
+   "text": "karo,",
+   "startMs": 8300,
+   "endMs": 8355
+  },
+  {
+   "text": "job",
+   "startMs": 8555,
+   "endMs": 8733
+  },
+  {
+   "text": "ID",
+   "startMs": 8822,
+   "endMs": 8999
+  },
+  {
+   "text": "se",
+   "startMs": 9088,
+   "endMs": 9177
+  },
+  {
+   "text": "monitor",
+   "startMs": 9355,
+   "endMs": 9533
+  },
+  {
+   "text": "karo,",
+   "startMs": 9622,
+   "endMs": 9833
+  },
+  {
+   "text": "aur",
+   "startMs": 10277,
+   "endMs": 10466
+  },
+  {
+   "text": "ek",
+   "startMs": 10622,
+   "endMs": 10866
+  },
+  {
+   "text": "job",
+   "startMs": 10955,
+   "endMs": 11133
+  },
+  {
+   "text": "ke",
+   "startMs": 11222,
+   "endMs": 11311
+  },
+  {
+   "text": "baad",
+   "startMs": 11399,
+   "endMs": 11633
+  },
+  {
+   "text": "agla",
+   "startMs": 11777,
+   "endMs": 12111
+  },
+  {
+   "text": "job",
+   "startMs": 12199,
+   "endMs": 12466
+  },
+  {
+   "text": "chain",
+   "startMs": 12599,
+   "endMs": 12733
+  },
+  {
+   "text": "karo.",
+   "startMs": 12777,
+   "endMs": 12933
+  }
+ ],
+ "tempo": 0.9,
+ "edits": [
+  {
+   "atMs": 2869,
+   "deltaMs": -150,
+   "reason": "trim-pause"
+  },
+  {
+   "atMs": 4711,
+   "deltaMs": 66,
+   "reason": "clause-pause"
+  },
+  {
+   "atMs": 5636,
+   "deltaMs": -272,
+   "reason": "trim-pause"
+  },
+  {
+   "atMs": 8756,
+   "deltaMs": 111,
+   "reason": "clause-pause"
+  },
+  {
+   "atMs": 13298,
+   "deltaMs": -490.03224993701224,
+   "reason": "tail"
+  }
+ ],
+ "stats": {
+  "words": 34,
+  "speechMs": 12933,
+  "wpm": 158
+ }
+}

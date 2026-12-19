@@ -9,6 +9,7 @@ import {
   planPauses,
   planTempo,
   remapMs,
+  snapToSilences,
   wordsFromAlignment,
   type CharAlignment,
 } from "../src/lib/alignment.ts";
@@ -18,7 +19,7 @@ import { buildTimeline } from "../src/lib/timing.ts";
 import { parseProject, parseVideo, resolveVideoInput } from "../src/schema/project.ts";
 import { paceSchema, videoSchema } from "../src/schema/video.ts";
 import { budgetCheck } from "../engine/budget.ts";
-import { applyTimeEdits } from "../engine/pauses.ts";
+import { applyTimeEdits, silentRuns } from "../engine/pauses.ts";
 import { VIDEOS_DIR } from "../engine/paths.ts";
 import { effectivePace, generateVoiceovers, voiceHash } from "../engine/voice.ts";
 import { loadVideo } from "../engine/videos.ts";
@@ -65,6 +66,39 @@ describe("wordsFromAlignment", () => {
     expect(wordsFromAlignment(spoken, captionWords(voiceover), extraSpace)?.[5].text).toBe("fails.");
     expect(wordsFromAlignment(spoken, captionWords(voiceover), fakeAlignment("Something else entirely."))).toBeNull();
   });
+
+  it("ends a word at its last letter when the pause sits in its punctuation", () => {
+    const text = "Ruko, phir dekho.";
+    const s = buildSpokenText(text, {});
+    const align = fakeAlignment(s.text);
+    const comma = s.text.indexOf(",");
+    // ElevenLabs gives the comma the whole 400 ms pause.
+    align.character_end_times_seconds[comma] += 0.4;
+    for (let i = comma + 1; i < s.text.length; i++) {
+      align.character_start_times_seconds[i] += 0.4;
+      align.character_end_times_seconds[i] += 0.4;
+    }
+    const [ruko, phir] = wordsFromAlignment(s, captionWords(text), align)!;
+    expect(ruko.endMs).toBe(comma * 50);
+    expect(phir.startMs - ruko.endMs).toBe(500);
+  });
+});
+
+describe("silences", () => {
+  it("detects silent runs and snaps word edges to them", () => {
+    const rate = 1000;
+    const tone = (s: number) => Array.from({ length: s * rate }, (_, i) => (i % 2 ? 0.5 : -0.5));
+    const quiet = (s: number) => Array.from({ length: s * rate }, () => 0);
+    const runs = silentRuns(Float32Array.from([...quiet(0.1), ...tone(0.6), ...quiet(0.5), ...tone(0.4), ...quiet(0.05)]), rate);
+    expect(runs).toEqual([[0, 100], [700, 1200]]);
+
+    // Timings 150 ms late at the pause, as TTS or Whisper often are.
+    const words = [w("Ruko.", 120, 850), w("Phir", 1350, 1600)];
+    const snapped = snapToSilences(words, runs);
+    expect(snapped).toEqual([w("Ruko.", 100, 700), w("Phir", 1200, 1600)]);
+    // No silence between two words: untouched.
+    expect(snapToSilences([w("a", 0, 300), w("b", 300, 600)], [[2000, 2500]])).toEqual([w("a", 0, 300), w("b", 300, 600)]);
+  });
 });
 
 const w = (text: string, startMs: number, endMs: number): Word => ({ text, startMs, endMs });
@@ -86,6 +120,8 @@ describe("pause shaping", () => {
     const out = applyTimeEdits(samples, rate, edits);
     expect(out.length).toBe(shaped[4].endMs + 120);
     expect(out.indexOf(1)).toBe(remapMs(3700, edits));
+    // A cut that runs past the end (decoded audio shorter than the reported duration) is clamped.
+    expect(applyTimeEdits(samples, rate, [{ atMs: 4500, deltaMs: -2000, reason: "tail" }]).length).toBe(4500);
   });
 
   it("corrects tempo by at most 10% and leaves short clips alone", () => {
@@ -131,6 +167,13 @@ describe("captions with word timings", () => {
     ]);
     expect(pages[1].startMs).toBe(Math.round(voiceStartMs + 1800));
     expect(pages[1].tokens[0].toMs).toBe(Math.round(voiceStartMs + 2000));
+  });
+
+  it("never leaves a sentence's last word alone on a page", () => {
+    const v = videoSchema.parse({ title: "T", scenes: [{ type: "hook", id: "a", headline: "x", voiceover: "Job ID se monitor karo. Job ke baad agla job chain karo." }] });
+    const pages = buildCaptionPages(buildTimeline(v, emptyMeta("t")));
+    expect(pages.map((p) => p.tokens.map((t) => t.text).join(" "))).toEqual(["Job ID se", "monitor karo.", "Job ke baad agla", "job chain karo."]);
+    expect(pages.every((p) => p.tokens.length >= 2)).toBe(true);
   });
 
   it("puts cues on the real word time", () => {

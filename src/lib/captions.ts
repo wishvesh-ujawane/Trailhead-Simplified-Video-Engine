@@ -100,6 +100,34 @@ export const buildCaptions = (timeline: Timeline): Caption[] =>
 const SENTENCE_END = /[.?!…]["'”’)\]]*$/;
 const CLAUSE_END = /[,;:]["'”’)\]]*$/;
 const pageChars = (tokens: CaptionToken[]) => tokens.reduce((n, t, i) => n + t.text.length + (i ? 1 : 0), 0);
+// A page may run this many characters over maxChars to absorb an orphan word (the box wraps).
+const ORPHAN_CHAR_SLACK = 8;
+
+// Pages shorter than minWords borrow from a neighbour in the same sentence: merge into the previous
+// page when it fits, else take its last word, else take the next page's first word.
+const fixShortPages = (pages: CaptionToken[][], rules: CaptionPageRules): CaptionToken[][] => {
+  const out = pages.map((p) => [...p]);
+  const ends = (p: CaptionToken[]) => SENTENCE_END.test(p[p.length - 1].text);
+  for (let i = 0; i < out.length; i++) {
+    const page = out[i];
+    if (page.length >= rules.minWords) continue;
+    const prev = out[i - 1];
+    const next = out[i + 1];
+    if (prev && !ends(prev)) {
+      if (prev.length + page.length <= rules.maxWords && pageChars([...prev, ...page]) <= rules.maxChars + ORPHAN_CHAR_SLACK) {
+        prev.push(...page);
+        out.splice(i--, 1);
+        continue;
+      }
+      if (prev.length > rules.minWords) {
+        page.unshift(prev.pop()!);
+        continue;
+      }
+    }
+    if (next && !ends(page) && next.length > rules.minWords) page.push(next.shift()!);
+  }
+  return out;
+};
 
 // Pages of minWords-maxWords words (STYLE.md §2). A page ends at a sentence end, at a clause end or a
 // pause once it has minWords, at maxWords or maxChars, and always at the end of a scene.
@@ -107,10 +135,11 @@ export const buildCaptionPages = (timeline: Timeline, rules: CaptionPageRules = 
   const pages: CaptionPage[] = [];
   for (const item of timeline.scenes) {
     const tokens = sceneTokens(item, timeline.fps);
+    const scenePages: CaptionToken[][] = [];
     let page: CaptionToken[] = [];
     const flush = () => {
       if (!page.length) return;
-      pages.push({ sceneId: item.scene.id, startMs: page[0].fromMs, endMs: page[page.length - 1].endMs, tokens: page });
+      scenePages.push(page);
       page = [];
     };
     tokens.forEach((token, i) => {
@@ -119,15 +148,24 @@ export const buildCaptionPages = (timeline: Timeline, rules: CaptionPageRules = 
       const next = tokens[i + 1];
       const pause = next ? next.fromMs - token.endMs : 0;
       const enough = page.length >= rules.minWords;
-      if (
-        page.length >= rules.maxWords ||
-        SENTENCE_END.test(token.text) ||
-        (enough && (CLAUSE_END.test(token.text) || pause >= rules.breakOnPauseMs))
-      ) {
+      if (SENTENCE_END.test(token.text) || (enough && (CLAUSE_END.test(token.text) || pause >= rules.breakOnPauseMs))) {
         flush();
+      } else if (page.length >= rules.maxWords) {
+        // Don't strand a sentence's last word on its own page: hand it this page's last word.
+        const orphan = next && (SENTENCE_END.test(next.text) || i + 1 === tokens.length - 1);
+        if (orphan && page.length > rules.minWords) {
+          const carry = page.pop()!;
+          flush();
+          page.push(carry);
+        } else {
+          flush();
+        }
       }
     });
     flush();
+    for (const p of fixShortPages(scenePages, rules)) {
+      pages.push({ sceneId: item.scene.id, startMs: p[0].fromMs, endMs: p[p.length - 1].endMs, tokens: p });
+    }
   }
   return pages;
 };

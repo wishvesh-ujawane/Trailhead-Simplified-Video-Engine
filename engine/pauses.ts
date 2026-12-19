@@ -131,35 +131,35 @@ const fade = (samples: Float32Array, from: number, length: number, fadeIn: boole
 };
 
 // Applies pause edits (see src/lib/alignment.ts TimeEdit) to samples. Inserted pauses are digital
-// silence; cut points get a short fade so they never click.
+// silence; cut points get a short fade so they never click. Cuts past the end are clamped.
 export const applyTimeEdits = (samples: Float32Array, sampleRate: number, edits: readonly TimeEdit[]): Float32Array => {
   const at = (ms: number) => Math.min(samples.length, Math.max(0, Math.round((ms * sampleRate) / 1000)));
   const fadeLength = Math.max(1, Math.round(FADE_SECONDS * sampleRate));
-  const total = edits.reduce((n, e) => n + Math.round((e.deltaMs * sampleRate) / 1000), samples.length);
-  const out = new Float32Array(Math.max(0, total));
+  const pieces: Float32Array[] = [];
   let cursor = 0;
-  let offset = 0;
-  const copy = (end: number) => {
-    const part = samples.subarray(cursor, Math.max(cursor, end));
-    out.set(part.subarray(0, Math.max(0, Math.min(part.length, out.length - offset))), offset);
-    offset += part.length;
+  let fadeInNext = false;
+  const take = (end: number, fadeOut: boolean) => {
+    const piece = samples.slice(cursor, Math.max(cursor, end));
+    if (fadeInNext) fade(piece, 0, Math.min(fadeLength, piece.length), true);
+    if (fadeOut) fade(piece, piece.length - fadeLength, fadeLength, false);
+    pieces.push(piece);
     cursor = Math.max(cursor, end);
   };
   for (const edit of [...edits].sort((a, b) => a.atMs - b.atMs)) {
-    copy(at(edit.atMs));
+    take(at(edit.atMs), true);
     const n = Math.round((Math.abs(edit.deltaMs) * sampleRate) / 1000);
-    fade(out, offset - fadeLength, fadeLength, false);
-    if (edit.deltaMs > 0) {
-      offset += n; // zeros
-    } else {
-      cursor = Math.min(samples.length, cursor + n);
-    }
-    const before = offset;
-    copy(Math.min(samples.length, cursor + fadeLength));
-    fade(out, before, offset - before, true);
+    if (edit.deltaMs > 0) pieces.push(new Float32Array(n));
+    else cursor = Math.min(samples.length, cursor + n);
+    fadeInNext = true;
   }
-  copy(samples.length);
-  return out.subarray(0, Math.min(out.length, offset));
+  take(samples.length, false);
+  const out = new Float32Array(pieces.reduce((n, p) => n + p.length, 0));
+  let offset = 0;
+  for (const p of pieces) {
+    out.set(p, offset);
+    offset += p.length;
+  }
+  return out;
 };
 
 // Re-times a generated voiceover in place: optional tempo change, then the pause edits.
@@ -177,6 +177,50 @@ export const shapeVoice = async (file: string, tempo: number, edits: readonly Ti
     await ffmpeg(["-hide_banner", "-y", "-i", wav, ...quality, encoded]);
     renameSync(encoded, file);
     return { durationMs: Math.round((shaped.length / SAMPLE_RATE) * 1000) };
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+};
+const SNAP_MIN_SILENCE_MS = 80;
+
+// Silent runs [startMs, endMs) of at least `minMs`: 10 ms windows whose RMS is below `thresholdDb`.
+export const silentRuns = (
+  samples: Float32Array,
+  sampleRate: number,
+  minMs = SNAP_MIN_SILENCE_MS,
+  thresholdDb = SILENCE_DB,
+): Array<[number, number]> => {
+  const win = Math.max(1, Math.round(sampleRate * WINDOW_SECONDS));
+  const limit = 10 ** (thresholdDb / 20);
+  const windows = Math.ceil(samples.length / win);
+  const runs: Array<[number, number]> = [];
+  const msPerWindow = WINDOW_SECONDS * 1000;
+  let start = -1;
+  for (let w = 0; w <= windows; w++) {
+    let silent = false;
+    if (w < windows) {
+      let sum = 0;
+      const end = Math.min(samples.length, (w + 1) * win);
+      for (let i = w * win; i < end; i++) sum += samples[i] * samples[i];
+      silent = Math.sqrt(sum / Math.max(1, end - w * win)) < limit;
+    }
+    if (silent && start < 0) start = w;
+    if (!silent && start >= 0) {
+      const endMs = Math.min(w * msPerWindow, (samples.length / sampleRate) * 1000);
+      if (endMs - start * msPerWindow >= minMs) runs.push([Math.round(start * msPerWindow), Math.round(endMs)]);
+      start = -1;
+    }
+  }
+  return runs;
+};
+
+// Silent runs of an audio file (decoded with the bundled FFmpeg, offline).
+export const readSilences = async (file: string) => {
+  const tmp = mkdtempSync(path.join(os.tmpdir(), "ts-silence-"));
+  try {
+    const decoded = path.join(tmp, "in.wav");
+    await ffmpeg(["-hide_banner", "-y", "-i", file, "-ac", "1", "-ar", String(SAMPLE_RATE), "-c:a", "pcm_s16le", decoded]);
+    return silentRuns(readWav(readFileSync(decoded)), SAMPLE_RATE);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }

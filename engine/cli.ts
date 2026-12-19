@@ -143,7 +143,7 @@ const main = async () => {
     }
     case "align": {
       for (const slug of resolveSlugs(positionals, values.all)) {
-        const { done, skipped, model } = alignVideo(slug, { force: values.force, model: values.model });
+        const { done, skipped, model } = await alignVideo(slug, { force: values.force, model: values.model });
         console.log(`${slug}: aligned ${done.length} scene(s) with Whisper ${model}`);
         done.forEach((d) => console.log(`    ${d}`));
         skipped.forEach((s) => console.log(`    kept ${s}`));

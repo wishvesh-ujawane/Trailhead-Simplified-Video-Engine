@@ -3,7 +3,7 @@
 // audio/<scene-id>.align.json with exact word timings for captions and cues.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {
@@ -14,6 +14,7 @@ import {
   planPauses,
   planTempo,
   scaleWords,
+  snapToSilences,
   wordsFromAlignment,
   type AlignmentFile,
   type PaceStats,
@@ -25,17 +26,18 @@ import { alignmentPath, sha256, writeAlignment } from "./alignment-file.ts";
 import { recordSpend } from "./budget.ts";
 import { ELEVENLABS_EXTENSION, elevenLabsQuota, elevenLabsSpeechWithTimestamps, type ElevenLabsSettings } from "./elevenlabs.ts";
 import { findSceneAudioFiles, mediaDurationSeconds } from "./media.ts";
-import { shapeVoice, tightenPauses } from "./pauses.ts";
+import { readSilences, shapeVoice, tightenPauses } from "./pauses.ts";
 import { audioDir, ROOT } from "./paths.ts";
 import { loadProject } from "./project.ts";
 import { loadVideo } from "./videos.ts";
 
 // Tracks which audio files were generated (vs. recorded by a human).
 const MANIFEST = ".tts.json";
-// version 2 = generated with word timings and pace shaping. Entries without it are legacy drafts.
-type ManifestEntry = { hash: string; size: number; file?: string; version?: 2; align?: "elevenlabs" | null };
+// version 2+ = generated with word timings and pace shaping. Entries without it are legacy drafts.
+type ManifestEntry = { hash: string; size: number; file?: string; version?: number; align?: "elevenlabs" | null };
 type Manifest = Record<string, ManifestEntry>;
-const PIPELINE_VERSION = 2;
+// 3 = word edges from letters only, snapped to the audio's real silences before pause shaping.
+const PIPELINE_VERSION = 3;
 
 // Single-quoted strings only: the script is passed as one -Command argument.
 const PS_SCRIPT = [
@@ -139,10 +141,11 @@ export const generateElevenLabsClip = async (
   writeFileSync(out, speech.audio);
   recordSpend({ at: new Date().toISOString(), service: "elevenlabs", units: spoken.text.length, unit: "characters", usd: 0, note: path.basename(out) });
 
-  const words = speech.alignment ? wordsFromAlignment(spoken, captionWords(voiceover), speech.alignment) : null;
-  if (!words) {
+  const raw = speech.alignment ? wordsFromAlignment(spoken, captionWords(voiceover), speech.alignment) : null;
+  if (!raw) {
     return { alignment: null, stats: null, tempo: 1, warning: "no usable word timings (captions use the estimate)" };
   }
+  const words = snapToSilences(raw, await readSilences(out));
   const durationMs = (await mediaDurationSeconds(out)) * 1000;
   const tempo = planTempo(words, durationMs, pace);
   const scaled = scaleWords(words, tempo);
@@ -256,21 +259,27 @@ export const generateVoiceovers = async (slug: string, { force = false, dryRun =
     const spokenById = new Map(voiced.map((s) => [s.id, buildSpokenText(s.voiceover, voice.lexicon).text]));
     for (const job of jobs) {
       const i = order.indexOf(job.id);
-      rmSync(alignmentPath(slug, job.id), { force: true });
-      const shaped = await generateElevenLabsClip(job.out, job.voiceover, job.spoken, eleven, pace, {
-        previousText: i > 0 ? spokenById.get(order[i - 1]) : undefined,
-        nextText: i < order.length - 1 ? spokenById.get(order[i + 1]) : undefined,
-      });
-      if (shaped.alignment) {
-        writeAlignment(slug, job.id, shaped.alignment);
-        const s = shaped.stats!;
-        notes.push(`${job.id}: ${s.words} words, ${s.wpm} wpm${shaped.tempo !== 1 ? `, tempo ${shaped.tempo}x` : ""}`);
-      } else if (voice.maxPauseSeconds !== undefined) {
-        await tightenPauses(job.out, voice.maxPauseSeconds);
+      // Work on a temporary file: if anything fails, no half-made clip is left that looks like a recording.
+      const tmp = path.join(dir, `.${job.id}.generating${extension}`);
+      try {
+        const shaped = await generateElevenLabsClip(tmp, job.voiceover, job.spoken, eleven, pace, {
+          previousText: i > 0 ? spokenById.get(order[i - 1]) : undefined,
+          nextText: i < order.length - 1 ? spokenById.get(order[i + 1]) : undefined,
+        });
+        if (!shaped.alignment && voice.maxPauseSeconds !== undefined) await tightenPauses(tmp, voice.maxPauseSeconds);
+        rmSync(alignmentPath(slug, job.id), { force: true });
+        renameSync(tmp, job.out);
+        if (shaped.alignment) {
+          writeAlignment(slug, job.id, { ...shaped.alignment, audioFile: path.basename(job.out) });
+          const s = shaped.stats!;
+          notes.push(`${job.id}: ${s.words} words, ${s.wpm} wpm${shaped.tempo !== 1 ? `, tempo ${shaped.tempo}x` : ""}`);
+        }
+        if (shaped.warning) notes.push(`${job.id}: ! ${shaped.warning}`);
+        record(job, shaped.alignment ? "elevenlabs" : null);
+        saveManifest(); // keep progress if a later request fails
+      } finally {
+        rmSync(tmp, { force: true });
       }
-      if (shaped.warning) notes.push(`${job.id}: ! ${shaped.warning}`);
-      record(job, shaped.alignment ? "elevenlabs" : null);
-      saveManifest(); // keep progress if a later request fails
     }
   } else if (jobs.length) {
     runWindowsTts(jobs, voice);

@@ -1,0 +1,98 @@
+{
+ "version": 1,
+ "source": "elevenlabs",
+ "audioFile": "hook.mp3",
+ "audioSha256": "5bdf761d799c95d6f8d4837d9824eff950308b1383abc6cacf6f051b7ef2299e",
+ "textSha256": "24ff1516ea786207cc27e21c802bd64c6dfbc6fd96a9b03307c89fed63d071ef",
+ "spokenText": "[curious] Future ya Queueable? Galat choice kiya, toh async code mein dikkat pakki hai.",
+ "words": [
+  {
+   "text": "Future",
+   "startMs": 60,
+   "endMs": 533
+  },
+  {
+   "text": "ya",
+   "startMs": 614,
+   "endMs": 936
+  },
+  {
+   "text": "Queueable?",
+   "startMs": 1067,
+   "endMs": 1490
+  },
+  {
+   "text": "Galat",
+   "startMs": 1940,
+   "endMs": 2262
+  },
+  {
+   "text": "choice",
+   "startMs": 2424,
+   "endMs": 2585
+  },
+  {
+   "text": "kiya,",
+   "startMs": 2665,
+   "endMs": 3018
+  },
+  {
+   "text": "toh",
+   "startMs": 3229,
+   "endMs": 3320
+  },
+  {
+   "text": "async",
+   "startMs": 3431,
+   "endMs": 3793
+  },
+  {
+   "text": "code",
+   "startMs": 3874,
+   "endMs": 4115
+  },
+  {
+   "text": "mein",
+   "startMs": 4156,
+   "endMs": 4438
+  },
+  {
+   "text": "dikkat",
+   "startMs": 4548,
+   "endMs": 4639
+  },
+  {
+   "text": "pakki",
+   "startMs": 4810,
+   "endMs": 4881
+  },
+  {
+   "text": "hai.",
+   "startMs": 5002,
+   "endMs": 5263
+  }
+ ],
+ "tempo": 0.993,
+ "edits": [
+  {
+   "atMs": 0,
+   "deltaMs": -31,
+   "reason": "lead"
+  },
+  {
+   "atMs": 1746,
+   "deltaMs": -204,
+   "reason": "trim-pause"
+  },
+  {
+   "atMs": 5618,
+   "deltaMs": -196.83079972505948,
+   "reason": "tail"
+  }
+ ],
+ "stats": {
+  "words": 13,
+  "speechMs": 5203,
+  "wpm": 150
+ }
+}

@@ -803,8 +803,10 @@ Then I stop for your review.
    - project-defaults merge
    - a voice cache hit makes no API call, and recordings are never overwritten (mocked `fetch`)
    - budget guard refuses over-cap calls
-2. 005 renders. On a contact sheet at 3 timestamps, the highlighted word matches the word heard (checked by me
-   with Whisper on the MP4: median offset ≤ 80 ms).
+2. 005 renders. On a contact sheet at 4 timestamps, the highlighted word matches the word heard. Sync is
+   measured against the audio itself: caption word edges at every pause are within a median ≤ 80 ms of the
+   real silence (measured 14 ms). Whisper can't be the reference: its word starts run 150-250 ms early
+   (calibrated 2026-12-19 against known pause onsets).
 3. Per-scene wpm for 005 is within 130-150, and every sentence pause is 0.4-0.5 s (measured on the WAV).
 4. 001-004 still validate and render with estimated caption timings when no `.align.json` is present, and no
    ElevenLabs call is made for them. `npm run align -- 004` gives captions synced within ≤ 120 ms.

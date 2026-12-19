@@ -1,0 +1,88 @@
+{
+  "$schema": "../../schema/video.schema.json",
+  "title": "Future vs Queueable: kab kya use karein?",
+  "language": "hi-Latn",
+  "strategy": {
+    "topic": "Future vs Queueable Apex",
+    "pillar": "async-integration",
+    "hookType": "question",
+    "idea": "IDEA-BANK.md: Future vs Queueable vs Batch - kab kya use karein"
+  },
+  "voice": {
+    "lexicon": {
+      "System.enqueueJob": "System dot enqueue job",
+      "sObjects": "S objects"
+    }
+  },
+  "music": {
+    "file": "music-inspiration.mp3",
+    "volume": 0.035
+  },
+  "coverAtSeconds": 1.5,
+  "scenes": [
+    {
+      "type": "hook",
+      "id": "hook",
+      "kicker": "Async Apex in 60 seconds",
+      "headline": "Future ya Queueable?",
+      "highlight": ["Queueable?"],
+      "voiceover": "[curious] Future ya Queueable? Galat choice kiya, toh async code mein dikkat pakki hai.",
+      "sfx": [{ "file": "sfx/whoosh.wav", "atSeconds": 0, "volume": 0.35 }]
+    },
+    {
+      "type": "compare",
+      "id": "compare",
+      "step": "1 / 3",
+      "heading": "Asli farak",
+      "left": {
+        "label": "@future",
+        "items": ["Sirf primitive parameters", "Job ID nahi milta", "Chaining nahi"]
+      },
+      "right": {
+        "label": "Queueable",
+        "items": ["sObjects bhi chalte hain", "Job ID se monitor karo", "Job ke baad agla job"]
+      },
+      "voiceover": "Future method sirf primitive parameters leta hai. Na job ID milta hai, na chaining. Queueable mein sObjects bhi pass karo, job ID se monitor karo, aur ek job ke baad agla job chain karo.",
+      "sfx": [{ "file": "sfx/pop.wav", "cue": "Queueable mein", "volume": 0.4 }]
+    },
+    {
+      "type": "code",
+      "id": "code",
+      "step": "2 / 3",
+      "title": "Queueable in 6 lines",
+      "language": "apex",
+      "fileName": "SyncAccounts.cls",
+      "code": "public class SyncAccounts implements Queueable {\n  public void execute(QueueableContext ctx) {\n    // heavy logic yahan\n    System.enqueueJob(new NextStep());\n  }\n}\nId jobId = System.enqueueJob(new SyncAccounts());",
+      "highlightLines": [4, 7],
+      "voiceover": "Queueable banana easy hai. Class Queueable interface implement karti hai, logic execute method mein jaata hai, aur System.enqueueJob se job start hota hai, job ID ke saath.",
+      "sfx": [{ "file": "sfx/tick.wav", "cue": "System.enqueueJob", "volume": 0.4 }]
+    },
+    {
+      "type": "bullets",
+      "id": "rule",
+      "step": "3 / 3",
+      "heading": "Rule yaad rakho",
+      "items": ["Naya async code? Queueable", "Monitoring ya chaining? Queueable", "Purana @future code? Dheere se migrate"],
+      "voiceover": "Aur sabse badi baat: Salesforce ab khud Queueable recommend karta hai. Naya async code likh rahe ho? Queueable se shuru karo.",
+      "sfx": [{ "file": "sfx/pop.wav", "cue": "recommend", "volume": 0.4 }]
+    },
+    {
+      "type": "cta",
+      "id": "cta",
+      "headline": "Follow for real-project tips",
+      "channels": [
+        { "platform": "youtube", "handle": "Trailhead Simplified", "button": "Subscribe", "doneLabel": "Subscribed" },
+        { "platform": "instagram", "handle": "@trailheadsimplified", "button": "Follow", "doneLabel": "Following" }
+      ],
+      "voiceover": "Aise hi real project Salesforce tips ke liye, Subscribe karo aur Instagram pe follow karo.",
+      "sfx": [
+        { "file": "sfx/click.wav", "cue": "Subscribe", "volume": 0.5 },
+        { "file": "sfx/click.wav", "cue": "follow", "volume": 0.5 }
+      ]
+    }
+  ],
+  "publish": {
+    "caption": "Future ya Queueable? Salesforce ab Queueable Apex recommend karta hai: job ID, sObjects aur job chaining, teeno milte hain.\nReal-project Salesforce tips ke liye Trailhead Simplified follow karo.",
+    "hashtags": ["salesforce", "apex", "salesforcedeveloper", "asyncapex", "queueable", "trailhead"]
+  }
+}

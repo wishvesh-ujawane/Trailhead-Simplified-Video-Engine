@@ -111,6 +111,7 @@ export type CharAlignment = {
 
 const MAX_DIFF_CELLS = 4_000_000;
 export const MIN_ALIGNMENT_MATCH = 0.98;
+const WORD_CHAR = /[\p{L}\p{N}]/u;
 
 // Index map from `a` to `b` via the longest common subsequence (-1 = no counterpart).
 const lcsMap = (a: string, b: string): Int32Array | null => {
@@ -171,17 +172,60 @@ export const wordsFromAlignment = (spoken: SpokenText, captions: string[], align
   }
 
   const raw = spoken.ranges.map(([a, b], w): Word | null => {
-    let s = Number.POSITIVE_INFINITY;
-    let e = Number.NEGATIVE_INFINITY;
-    for (let i = a; i < b; i++) {
-      const j = map![i];
-      if (j < 0 || /\s/.test(spoken.text[i])) continue;
-      s = Math.min(s, starts[j]);
-      e = Math.max(e, ends[j]);
-    }
-    return Number.isFinite(s) ? { text: captions[w], startMs: Math.round(s * 1000), endMs: Math.round(e * 1000) } : null;
+    // Time a word by its letters and digits: ElevenLabs puts the pause after a word inside its
+    // punctuation (or the following space), which would otherwise stretch the word into the pause.
+    const span = (letters: boolean) => {
+      let s = Number.POSITIVE_INFINITY;
+      let e = Number.NEGATIVE_INFINITY;
+      for (let i = a; i < b; i++) {
+        const j = map![i];
+        const c = spoken.text[i];
+        if (j < 0 || /\s/.test(c) || (letters && !WORD_CHAR.test(c))) continue;
+        s = Math.min(s, starts[j]);
+        e = Math.max(e, ends[j]);
+      }
+      return Number.isFinite(s) ? { s, e } : null;
+    };
+    const t = span(true) ?? span(false);
+    return t ? { text: captions[w], startMs: Math.round(t.s * 1000), endMs: Math.round(t.e * 1000) } : null;
   });
   return fillAndOrder(raw, captions);
+};
+
+// ---------------------------------------------------------------------------
+// Silence snapping: TTS and Whisper word edges are only accurate to about ±150 ms, but pauses are
+// plainly visible in the audio. Where a silent run sits between two words, the first word ends where
+// the silence starts and the next word starts where it ends.
+
+export type Span = [number, number];
+
+const SNAP_SEARCH_MS = 300;
+const SNAP_MARGIN_MS = 30;
+
+export const snapToSilences = (words: readonly Word[], silences: readonly Span[]): Word[] => {
+  const out = words.map((w) => ({ ...w }));
+  if (out.length === 0) return out;
+  const lead = silences.find(([a]) => a <= 10);
+  if (lead && lead[1] > out[0].startMs - SNAP_SEARCH_MS && lead[1] < out[0].endMs - SNAP_MARGIN_MS) out[0].startMs = lead[1];
+  for (let i = 0; i < out.length - 1; i++) {
+    const cur = out[i];
+    const next = out[i + 1];
+    const candidates = silences.filter(
+      ([a, b]) =>
+        a > cur.startMs + SNAP_MARGIN_MS &&
+        b < next.endMs - SNAP_MARGIN_MS &&
+        a < next.startMs + SNAP_SEARCH_MS &&
+        b > cur.endMs - SNAP_SEARCH_MS,
+    );
+    if (!candidates.length) continue;
+    const [a, b] = candidates.reduce((best, run) => (run[1] - run[0] > best[1] - best[0] ? run : best));
+    cur.endMs = a;
+    next.startMs = b;
+  }
+  const last = out[out.length - 1];
+  const tail = silences.find(([a, b]) => a > last.startMs + SNAP_MARGIN_MS && a < last.endMs + SNAP_SEARCH_MS && b >= a);
+  if (tail && silences[silences.length - 1] === tail) last.endMs = tail[0];
+  return out;
 };
 
 // Missing words share the gap between their neighbours evenly; times never run backwards.

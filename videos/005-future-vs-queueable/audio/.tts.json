@@ -1,0 +1,37 @@
+{
+  "hook": {
+    "hash": "8d0e44d15e147d94",
+    "size": 68708,
+    "file": "hook.mp3",
+    "version": 3,
+    "align": "elevenlabs"
+  },
+  "compare": {
+    "hash": "046fabbc391eac80",
+    "size": 179108,
+    "file": "compare.mp3",
+    "version": 3,
+    "align": "elevenlabs"
+  },
+  "code": {
+    "hash": "7ffa3ef0f9a10ecb",
+    "size": 157292,
+    "file": "code.mp3",
+    "version": 3,
+    "align": "elevenlabs"
+  },
+  "rule": {
+    "hash": "4063b49dc3d28bf1",
+    "size": 111908,
+    "file": "rule.mp3",
+    "version": 3,
+    "align": "elevenlabs"
+  },
+  "cta": {
+    "hash": "024e936ca72a00ae",
+    "size": 83060,
+    "file": "cta.mp3",
+    "version": 3,
+    "align": "elevenlabs"
+  }
+}

@@ -1,0 +1,138 @@
+{
+ "version": 1,
+ "source": "elevenlabs",
+ "audioFile": "rule.mp3",
+ "audioSha256": "12d15adad851b95c0307629ab52178c15c4e07ccc79aae44745ed5e6c9c424fc",
+ "textSha256": "0f96b21a06ec1a59ab49cde0b8b0af973b7572bcd2ea83f4d466c4391b5b3609",
+ "spokenText": "Aur sabse badi baat: Salesforce ab khud Queueable recommend karta hai. Naya async code likh rahe ho? Queueable se shuru karo.",
+ "words": [
+  {
+   "text": "Aur",
+   "startMs": 0,
+   "endMs": 267
+  },
+  {
+   "text": "sabse",
+   "startMs": 356,
+   "endMs": 667
+  },
+  {
+   "text": "badi",
+   "startMs": 711,
+   "endMs": 889
+  },
+  {
+   "text": "baat:",
+   "startMs": 933,
+   "endMs": 1089
+  },
+  {
+   "text": "Salesforce",
+   "startMs": 1589,
+   "endMs": 2400
+  },
+  {
+   "text": "ab",
+   "startMs": 2489,
+   "endMs": 2667
+  },
+  {
+   "text": "khud",
+   "startMs": 2756,
+   "endMs": 3011
+  },
+  {
+   "text": "Queueable",
+   "startMs": 3122,
+   "endMs": 3733
+  },
+  {
+   "text": "recommend",
+   "startMs": 3822,
+   "endMs": 4178
+  },
+  {
+   "text": "karta",
+   "startMs": 4222,
+   "endMs": 4489
+  },
+  {
+   "text": "hai.",
+   "startMs": 4533,
+   "endMs": 4611
+  },
+  {
+   "text": "Naya",
+   "startMs": 5061,
+   "endMs": 5350
+  },
+  {
+   "text": "async",
+   "startMs": 5394,
+   "endMs": 5750
+  },
+  {
+   "text": "code",
+   "startMs": 5794,
+   "endMs": 5927
+  },
+  {
+   "text": "likh",
+   "startMs": 5972,
+   "endMs": 6105
+  },
+  {
+   "text": "rahe",
+   "startMs": 6150,
+   "endMs": 6283
+  },
+  {
+   "text": "ho?",
+   "startMs": 6327,
+   "endMs": 6450
+  },
+  {
+   "text": "Queueable",
+   "startMs": 6900,
+   "endMs": 7555
+  },
+  {
+   "text": "se",
+   "startMs": 7600,
+   "endMs": 7689
+  },
+  {
+   "text": "shuru",
+   "startMs": 7733,
+   "endMs": 7911
+  },
+  {
+   "text": "karo.",
+   "startMs": 7955,
+   "endMs": 8133
+  }
+ ],
+ "tempo": 0.9,
+ "edits": [
+  {
+   "atMs": 4836,
+   "deltaMs": -117,
+   "reason": "trim-pause"
+  },
+  {
+   "atMs": 6792,
+   "deltaMs": -61,
+   "reason": "trim-pause"
+  },
+  {
+   "atMs": 8431,
+   "deltaMs": -480.8417737465352,
+   "reason": "tail"
+  }
+ ],
+ "stats": {
+  "words": 21,
+  "speechMs": 8133,
+  "wpm": 155
+ }
+}

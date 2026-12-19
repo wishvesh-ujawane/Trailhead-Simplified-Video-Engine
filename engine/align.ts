@@ -5,10 +5,11 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { alignHeardWords, captionWords, paceStats, type AlignmentFile } from "../src/lib/alignment.ts";
+import { alignHeardWords, captionWords, paceStats, snapToSilences, type AlignmentFile } from "../src/lib/alignment.ts";
 import type { Word } from "../src/lib/meta.ts";
 import { readAlignment, sha256, writeAlignment } from "./alignment-file.ts";
 import { findSceneAudioFiles } from "./media.ts";
+import { readSilences } from "./pauses.ts";
 import { ROOT } from "./paths.ts";
 import { loadVideo } from "./videos.ts";
 
@@ -49,7 +50,7 @@ export const transcribeWords = (file: string, prompt: string, model: string, lan
 
 export type AlignOptions = { force?: boolean; model?: string };
 
-export const alignVideo = (slug: string, { force = false, model }: AlignOptions = {}) => {
+export const alignVideo = async (slug: string, { force = false, model }: AlignOptions = {}) => {
   const video = loadVideo(slug);
   if (!video.spec) throw new Error(`${slug} is invalid. Run 'npm run validate -- ${slug}'.`);
   // Hinglish is mostly Hindi phonetics: the multilingual model copes better than the English-only one.
@@ -67,7 +68,8 @@ export const alignVideo = (slug: string, { force = false, model }: AlignOptions 
     }
     const script = captionWords(scene.voiceover);
     const heard = transcribeWords(file, script.join(" "), whisperModel, language);
-    const words = alignHeardWords(script, heard);
+    // Whisper starts each word where the previous one ended (about 150-250 ms early); real pauses fix the edges.
+    const words = snapToSilences(alignHeardWords(script, heard), await readSilences(file));
     const alignment: AlignmentFile = {
       version: 1,
       source: "whisper",
